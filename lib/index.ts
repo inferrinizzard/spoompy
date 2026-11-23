@@ -4,14 +4,13 @@ import SpotifyWebApiNode from "spotify-web-api-node";
 import { Command } from "commander";
 
 import * as dotenv from "dotenv";
-import { SpotifyArchiver } from "./archive";
+import { SpotifyArchiver } from "./src/archive";
 dotenv.config({ path: ".env.local" });
 
 const userId = (12121954989).toString();
 const spotify = new SpotifyWebApiNode({
 	clientId: process.env.SPOTIFY_ID,
-	clientSecret: process.env.SPOTIFY_SECRET,
-	redirectUri: `http://localhost:${process.env.DEV_PORT}`,
+	redirectUri: `http://127.0.0.1:${process.env.DEV_PORT}`,
 });
 
 const spotifyArchiver = new SpotifyArchiver(spotify, userId);

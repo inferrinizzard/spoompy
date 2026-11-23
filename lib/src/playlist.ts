@@ -2,7 +2,7 @@ import { writeFile } from "node:fs";
 
 import type SpotifyWebApiNode from "spotify-web-api-node";
 
-import { chunkedArray, mergeArrays, stripTrack } from "./util.js";
+import { chunkedArray, mergeArrays, stripTrack } from "./util";
 
 export const formatPlaylistName = (playlistName: string) =>
 	playlistName.replace(/ /g, "_").replace(":", ".").replace("?", "Q");
@@ -11,11 +11,6 @@ export const getPlaylists = async (
 	spotify: SpotifyWebApiNode,
 	userId: string,
 ) => {
-	await spotify.clientCredentialsGrant().then(({ body: { access_token } }) => {
-		spotify.setAccessToken(access_token);
-		return spotify;
-	});
-
 	const numPlaylists = await spotify
 		.getUserPlaylists(userId, { limit: 1 })
 		.then(({ body }) => body.total);

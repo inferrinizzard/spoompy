@@ -5,7 +5,8 @@ import { exit } from "node:process";
 import type SpotifyWebApiNode from "spotify-web-api-node";
 
 import { formatPlaylistName, getPlaylists, downloadPlaylist } from "./playlist";
-import { authorizeSpotifyWithCodeGrant, downloadSavedSongs } from "./saved";
+import { authorizeSpotifyWithPkce } from "./auth";
+import { downloadSavedSongs } from "./saved";
 import { organise } from "./organise";
 
 export class SpotifyArchiver {
@@ -25,8 +26,15 @@ export class SpotifyArchiver {
 		}
 	}
 
+	private async authorizeIfNeeded() {
+		if (!this.spotify.getAccessToken()) {
+			await authorizeSpotifyWithPkce(this.spotify);
+		}
+	}
+
 	async archivePlaylists(force = false) {
 		this.preRun();
+		await this.authorizeIfNeeded();
 
 		const playlists = await getPlaylists(this.spotify, this.userId);
 
@@ -69,7 +77,7 @@ export class SpotifyArchiver {
 			return;
 		}
 
-		await authorizeSpotifyWithCodeGrant(this.spotify);
+		await this.authorizeIfNeeded();
 
 		await downloadSavedSongs(this.spotify, this.date);
 

@@ -1,33 +1,6 @@
 import type SpotifyWebApiNode from "spotify-web-api-node";
 
-import { createServer } from "node:http";
 import { writeFile } from "node:fs";
-import open from "open";
-
-export const authorizeSpotifyWithCodeGrant = (spotify: SpotifyWebApiNode) => {
-	const scopes = ["user-library-read"];
-	const authorizeURL = spotify.createAuthorizeURL(scopes, "state", true);
-	open(authorizeURL);
-
-	return new Promise<void>((resolve, reject) => {
-		createServer({}, (req, res) => {
-			if (req.url === "/") {
-				res.writeHead(200);
-			}
-			if (req.url?.includes("code")) {
-				const code = new URLSearchParams(req.url.slice(1)).get("code") ?? "";
-				spotify.authorizationCodeGrant(code).then(({ body }) => {
-					spotify.setAccessToken(body.access_token);
-
-					resolve();
-				});
-			}
-			res.end();
-		})
-			.listen(process.env.DEV_PORT)
-			.setTimeout(1_000_000, () => reject());
-	});
-};
 
 export const downloadSavedSongs = async (
 	spotify: SpotifyWebApiNode,
