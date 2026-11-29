@@ -2,7 +2,7 @@ import { writeFile } from "node:fs";
 
 import type SpotifyWebApiNode from "spotify-web-api-node";
 
-import { chunkedArray, mergeArrays, stripTrack } from "./util";
+import { chunkedArray, stripTrack } from "./util";
 
 export const formatPlaylistName = (playlistName: string) =>
 	playlistName.replace(/ /g, "_").replace(":", ".").replace("?", "Q");
@@ -21,7 +21,7 @@ export const getPlaylists = async (
 				.getUserPlaylists(userId, { limit: 50, offset: 50 * i })
 				.then(({ body }) => body.items),
 		),
-	).then(mergeArrays);
+	).then((lists) => lists.flat());
 	allPlaylists = allPlaylists.filter(
 		(playlist) => playlist.owner.id === userId,
 	);
@@ -64,7 +64,7 @@ export const downloadPlaylist = async (
 		),
 	);
 
-	const allTracks = mergeArrays(await playlistTrackChunkPromises);
+	const allTracks = (await playlistTrackChunkPromises).flat();
 	const trackData = allTracks.map((item) => ({
 		...stripTrack(item.track as SpotifyApi.TrackObjectFull),
 		time: item.added_at,

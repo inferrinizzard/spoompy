@@ -10,15 +10,19 @@ export const downloadSavedSongs = async (
 		.getMySavedTracks({ limit: 1 })
 		.then(({ body }) => body.total);
 
-	const baseTracks = await Promise.all(
-		new Array(Math.ceil(numTracks / 50))
-			.fill(0)
-			.map((_, i) =>
-				spotify
-					.getMySavedTracks({ limit: 50, offset: i * 50 })
-					.then(({ body }) => body.items),
-			),
-	).then((lists) => lists.reduce((arr, list) => [...arr, ...list], []));
+	const savedTrackPromises = Array.from({
+		length: Math.ceil(numTracks / 50),
+	}).map((_, i) =>
+		spotify
+			.getMySavedTracks({ limit: 50, offset: i * 50 })
+			.then(({ body }) => body.items),
+	);
+
+	const baseTracks = await Promise.allSettled(savedTrackPromises)
+		.then((results) =>
+			results.filter((r) => r.status === "fulfilled").map((r) => r.value),
+		)
+		.then((tracks) => tracks.flat());
 
 	const tracks = baseTracks.map((item) => ({
 		name: item.track.name,

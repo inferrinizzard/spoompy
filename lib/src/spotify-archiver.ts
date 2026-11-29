@@ -16,7 +16,7 @@ export class SpotifyArchiver {
 
 	constructor(spotify: SpotifyWebApiNode) {
 		this.spotify = spotify;
-		this.userId = '';
+		this.userId = "";
 		this.date = new Date().toISOString().replace(/T.*/, "");
 	}
 
@@ -24,28 +24,24 @@ export class SpotifyArchiver {
 		this.userId = userId;
 	}
 
-	preRun() {
+	private async preRun() {
 		if (!existsSync(`archive/${this.date}`)) {
 			mkdirSync(`archive/${this.date}`);
 		}
 
-		if(!this.userId) {
+		if (!this.userId) {
 			throw new Error("User ID not set");
 		}
-	}
 
-	private async authorizeIfNeeded() {
 		if (!this.spotify.getAccessToken()) {
 			await authorizeSpotifyWithPkce(this.spotify);
 		}
 	}
 
 	async archivePlaylists(force = false) {
-		this.preRun();
-		await this.authorizeIfNeeded();
+		await this.preRun();
 
 		const playlists = await getPlaylists(this.spotify, this.userId);
-
 		const existing = await readdir(`archive/${this.date}`);
 
 		for (const playlist of playlists) {
@@ -79,13 +75,11 @@ export class SpotifyArchiver {
 	}
 
 	async archiveSaved(force = false) {
-		this.preRun();
+		await this.preRun();
 
 		if (existsSync(`archive/${this.date}/saved.json`) && !force) {
 			return;
 		}
-
-		await this.authorizeIfNeeded();
 
 		await downloadSavedSongs(this.spotify, this.date);
 
