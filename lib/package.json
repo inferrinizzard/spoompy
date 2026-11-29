@@ -2,8 +2,11 @@
 	"name": "@spotify-vis/lib",
 	"version": "0.0.1",
 	"private": true,
+	"bin": {
+		"spotify-archiver": "./bin/archive.ts"
+	},
 	"scripts": {
-		"archive": "tsx index.ts"
+		"archive": "tsx ./bin/archive.ts"
 	},
 	"dependencies": {
 		"commander": "^13.0.0",

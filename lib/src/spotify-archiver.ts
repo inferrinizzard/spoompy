@@ -14,15 +14,23 @@ export class SpotifyArchiver {
 	userId: string;
 	date: string;
 
-	constructor(spotify: SpotifyWebApiNode, userId: string) {
+	constructor(spotify: SpotifyWebApiNode) {
 		this.spotify = spotify;
-		this.userId = userId;
+		this.userId = '';
 		this.date = new Date().toISOString().replace(/T.*/, "");
+	}
+
+	setUserId(userId: string) {
+		this.userId = userId;
 	}
 
 	preRun() {
 		if (!existsSync(`archive/${this.date}`)) {
 			mkdirSync(`archive/${this.date}`);
+		}
+
+		if(!this.userId) {
+			throw new Error("User ID not set");
 		}
 	}
 
