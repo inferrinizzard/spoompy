@@ -4,7 +4,7 @@ import SpotifyWebApiNode from "spotify-web-api-node";
 import { Command } from "commander";
 
 import * as dotenv from "dotenv";
-import { SpotifyArchiver } from "..archive/src/archive";
+import { SpotifyArchiver } from "../src/spotify-archiver";
 dotenv.config({ path: ".env.local" });
 
 const program = new Command();
@@ -18,21 +18,27 @@ const spotify = new SpotifyWebApiNode({
 });
 const spotifyArchiver = new SpotifyArchiver(spotify);
 
-program
-	.argument("<userId>", "Spotify user ID to archive")
-	.action((userId) => spotifyArchiver.setUserId(userId));
+// 12121954989
 
 program
 	.command("playlists")
+	.argument("<userId>", "Spotify user ID to archive")
 	.description("Archive the user's playlists")
 	.option("--force", "force download", false)
-	.action((options) => spotifyArchiver.archivePlaylists(options.force));
+	.action((userId, options) => {
+		spotifyArchiver.setUserId(userId);
+		return spotifyArchiver.archivePlaylists(options.force);
+	});
 
 program
 	.command("saved")
+	.argument("<userId>", "Spotify user ID to archive")
 	.description("Archive the user's saved tracks")
 	.option("--force", "force download", false)
-	.action((options) => spotifyArchiver.archiveSaved(options.force));
+	.action((userId, options) => {
+		spotifyArchiver.setUserId(userId);
+		return spotifyArchiver.archiveSaved(options.force);
+	});
 
 program
 	.command("organise")
@@ -41,8 +47,10 @@ program
 
 program
 	.command("all")
+	.argument("<userId>", "Spotify user ID to archive")
 	.description("Archive playlists and saved tracks, then organise the archive")
-	.action(async () => {
+	.action(async (userId) => {
+		spotifyArchiver.setUserId(userId);
 		await spotifyArchiver.archivePlaylists();
 		await spotifyArchiver.archiveSaved();
 		spotifyArchiver.organise();
