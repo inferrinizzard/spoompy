@@ -9,16 +9,15 @@
 		"archive": "tsx ./bin/archive.ts"
 	},
 	"dependencies": {
-		"commander": "^13.0.0",
-		"dotenv": "^16.0.3",
-		"open": "^7.3.0",
+		"commander": "^15.1.0",
+		"dotenv": "^18.0.10",
+		"open": "^11.0.4",
 		"spotify-web-api-node": "^5.0.2"
 	},
 	"devDependencies": {
-		"@types/commander": "^2.12.5",
 		"@types/node": "20.1.0",
 		"@types/spotify-api": "^0.0.19",
-		"@types/spotify-web-api-node": "^5.0.7",
+		"@types/spotify-web-api-node": "^5.0.11",
 		"tsx": "^3.12.10"
 	}
 }
