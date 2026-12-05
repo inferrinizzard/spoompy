@@ -61,21 +61,10 @@ export class SpotifyArchiver {
 				continue;
 			}
 
-			await new Promise((resolve) => setTimeout(resolve, 5000));
-
-			let tries = 1;
-			while (tries <= 3) {
-				try {
-					await downloadPlaylist(this.spotify, playlist, this.date);
-					tries = -1;
-					break;
-				} catch {
-					console.log(`${playlist.name} failed on attempt ${tries}, retrying`);
-					tries++;
-				}
-			}
-			if (tries > 0) {
-				console.log(`${playlist.name} failed all ${tries} attempts`);
+			try {
+				await downloadPlaylist(this.spotify, playlist, this.date);
+			} catch (error) {
+				console.error(`Failed to archive "${playlist.name}":`, error);
 			}
 		}
 	}
