@@ -1,0 +1,3 @@
+[submodule "lib/spotify-folders"]
+	path = lib/spotify-folders
+	url = https://github.com/mikez/spotify-folders.git

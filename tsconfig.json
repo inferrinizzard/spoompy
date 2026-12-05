@@ -24,7 +24,7 @@
 		"skipLibCheck": true,
 		"strict": true,
 		"target": "es5",
-		"types": ["spotify-api", "vite/client", "vitest/globals"]
+		"types": ["vite/client", "vitest/globals"]
 	},
 	"exclude": ["node_modules"],
 	"include": [
