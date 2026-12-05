@@ -1,5 +1,4 @@
-import { existsSync, mkdirSync } from "node:fs";
-import { readdir } from "node:fs/promises";
+import { mkdir, readdir } from "node:fs/promises";
 import { exit } from "node:process";
 
 import type SpotifyWebApiNode from "spotify-web-api-node";
@@ -8,7 +7,7 @@ import { formatPlaylistName, getPlaylists, downloadPlaylist } from "./playlist";
 import { authorizeSpotifyWithPkce } from "./auth";
 import { downloadSavedSongs } from "./saved";
 import { organise } from "./organise";
-import { runPath } from "./util";
+import { pathExists, runPath } from "./util";
 
 export class SpotifyArchiver {
 	spotify: SpotifyWebApiNode;
@@ -27,9 +26,10 @@ export class SpotifyArchiver {
 
 	private async preRun() {
 		const archivePath = runPath("archive", this.date);
-		if (!existsSync(archivePath)) {
-			mkdirSync(archivePath, { recursive: true });
-		}
+		await mkdir(archivePath, { recursive: true }).catch((error) => {
+			console.error(`Error creating archive directory "${archivePath}":`, error);
+			throw error;
+		});
 
 		if (!this.userId) {
 			throw new Error("User ID not set");
@@ -44,7 +44,11 @@ export class SpotifyArchiver {
 		await this.preRun();
 
 		const playlists = await getPlaylists(this.spotify, this.userId);
-		const existing = await readdir(runPath("archive", this.date));
+		const archivePath = runPath("archive", this.date);
+		const existing = await readdir(archivePath).catch((error) => {
+			console.error(`Error reading archive directory "${archivePath}":`, error);
+			throw error;
+		});
 
 		for (const playlist of playlists) {
 			if (
@@ -79,7 +83,10 @@ export class SpotifyArchiver {
 	async archiveSaved(force = false) {
 		await this.preRun();
 
-		if (existsSync(runPath("archive", this.date, "saved.json")) && !force) {
+		if (
+			(await pathExists(runPath("archive", this.date, "saved.json"))) &&
+			!force
+		) {
 			return;
 		}
 

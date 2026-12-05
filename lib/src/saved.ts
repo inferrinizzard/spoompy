@@ -1,15 +1,19 @@
 import type SpotifyWebApiNode from "spotify-web-api-node";
 
-import { writeFile } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { runPath } from "./util";
 
 export const downloadSavedSongs = async (
 	spotify: SpotifyWebApiNode,
 	date: string,
 ) => {
+	console.log("[SAVED]: Starting saved song archive");
+
 	const numTracks = await spotify
 		.getMySavedTracks({ limit: 1 })
 		.then(({ body }) => body.total);
+
+	console.log(`[SAVED]: Found ${numTracks} saved tracks`);
 
 	const savedTrackPromises = Array.from({
 		length: Math.ceil(numTracks / 50),
@@ -33,7 +37,15 @@ export const downloadSavedSongs = async (
 		time: item.added_at,
 	}));
 
-	writeFile(runPath("archive", date, "saved.json"), JSON.stringify(tracks), () => {
-		console.log(`Archived saved songs with ${numTracks} tracks`);
-	});
+	await writeFile(
+		runPath("archive", date, "saved.json"),
+		JSON.stringify(tracks),
+	)
+		.then(() => {
+			console.log(`[SAVED]: Archived saved songs with ${numTracks} tracks`);
+		})
+		.catch((error) => {
+			console.error("[SAVED]: Error archiving saved songs:", error);
+			throw error;
+		});
 };

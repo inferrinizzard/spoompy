@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs";
+import { writeFile } from "node:fs/promises";
 
 import type SpotifyWebApiNode from "spotify-web-api-node";
 
@@ -71,10 +71,17 @@ export const downloadPlaylist = async (
 		addedBy: item.added_by.id,
 	}));
 
-	writeFile(
+	await writeFile(
 		runPath("archive", date, `${outputPlaylistName}.json`),
 		JSON.stringify(trackData),
-		() =>
-			console.log(`Archived "${playlist.name}" with ${trackData.length} items`),
-	);
+	)
+		.then(() => {
+			console.log(
+				`Archived "${playlist.name}" with ${trackData.length} items`,
+			);
+		})
+		.catch((error) => {
+			console.error(`Error archiving "${playlist.name}":`, error);
+			throw error;
+		});
 };
