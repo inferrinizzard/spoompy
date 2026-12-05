@@ -5,7 +5,8 @@ import { Command } from "commander";
 
 import * as dotenv from "dotenv";
 import { SpotifyArchiver } from "../src/spotify-archiver";
-dotenv.config({ path: ".env.local" });
+import { runPath } from "../src/util";
+dotenv.config({ path: runPath(".env.local") });
 
 const program = new Command();
 program

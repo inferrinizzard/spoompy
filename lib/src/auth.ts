@@ -6,9 +6,7 @@ import open from "open";
 
 const tokenEndpoint = "https://accounts.spotify.com/api/token";
 
-export const authorizeSpotifyWithPkce = async (
-	spotify: SpotifyWebApiNode,
-) => {
+export const authorizeSpotifyWithPkce = async (spotify: SpotifyWebApiNode) => {
 	const clientId = spotify.getClientId();
 	const redirectUri = spotify.getRedirectURI();
 
@@ -28,7 +26,9 @@ export const authorizeSpotifyWithPkce = async (
 		port < 1 ||
 		port > 65535
 	) {
-		throw new Error("Spotify redirect URI must use a loopback address and port");
+		throw new Error(
+			"Spotify redirect URI must use a loopback address and port",
+		);
 	}
 
 	const codeVerifier = randomBytes(32).toString("base64url");
@@ -70,7 +70,9 @@ export const authorizeSpotifyWithPkce = async (
 		const code = callbackUrl.searchParams.get("code");
 		if (!code) {
 			response.writeHead(400).end("Missing authorization code");
-			rejectAuthorization(new Error("Spotify authorization response had no code"));
+			rejectAuthorization(
+				new Error("Spotify authorization response had no code"),
+			);
 			return;
 		}
 
@@ -127,7 +129,9 @@ export const authorizeSpotifyWithPkce = async (
 			!("access_token" in body) ||
 			typeof body.access_token !== "string"
 		) {
-			throw new Error("Spotify token exchange response did not contain an access token");
+			throw new Error(
+				"Spotify token exchange response did not contain an access token",
+			);
 		}
 
 		spotify.setAccessToken(body.access_token);

@@ -1,6 +1,7 @@
 import type SpotifyWebApiNode from "spotify-web-api-node";
 
 import { writeFile } from "node:fs";
+import { runPath } from "./util";
 
 export const downloadSavedSongs = async (
 	spotify: SpotifyWebApiNode,
@@ -32,7 +33,7 @@ export const downloadSavedSongs = async (
 		time: item.added_at,
 	}));
 
-	writeFile(`archive/${date}/saved.json`, JSON.stringify(tracks), () => {
+	writeFile(runPath("archive", date, "saved.json"), JSON.stringify(tracks), () => {
 		console.log(`Archived saved songs with ${numTracks} tracks`);
 	});
 };

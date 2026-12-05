@@ -2,7 +2,7 @@ import { writeFile } from "node:fs";
 
 import type SpotifyWebApiNode from "spotify-web-api-node";
 
-import { chunkedArray, stripTrack } from "./util";
+import { chunkedArray, runPath, stripTrack } from "./util";
 
 export const formatPlaylistName = (playlistName: string) =>
 	playlistName.replace(/ /g, "_").replace(":", ".").replace("?", "Q");
@@ -72,7 +72,7 @@ export const downloadPlaylist = async (
 	}));
 
 	writeFile(
-		`archive/${date}/${outputPlaylistName}.json`,
+		runPath("archive", date, `${outputPlaylistName}.json`),
 		JSON.stringify(trackData),
 		() =>
 			console.log(`Archived "${playlist.name}" with ${trackData.length} items`),
