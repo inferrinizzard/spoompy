@@ -1,12 +1,11 @@
 import { mkdir, readdir } from "node:fs/promises";
-import { exit } from "node:process";
 
 import type SpotifyWebApiNode from "spotify-web-api-node";
 
-import { formatPlaylistName, getPlaylists, downloadPlaylist } from "./playlist";
 import { authorizeSpotifyWithPkce } from "./auth";
-import { downloadSavedSongs } from "./saved";
 import { organise } from "./organise";
+import { downloadPlaylist, formatPlaylistName, getPlaylists } from "./playlist";
+import { downloadSavedSongs } from "./saved";
 import { pathExists, runPath } from "./util";
 
 export class SpotifyArchiver {
@@ -27,7 +26,10 @@ export class SpotifyArchiver {
 	private async preRun() {
 		const archivePath = runPath("archive", this.date);
 		await mkdir(archivePath, { recursive: true }).catch((error) => {
-			console.error(`Error creating archive directory "${archivePath}":`, error);
+			console.error(
+				`Error creating archive directory "${archivePath}":`,
+				error,
+			);
 			throw error;
 		});
 
@@ -35,6 +37,10 @@ export class SpotifyArchiver {
 			throw new Error("User ID not set");
 		}
 
+		await this.authorizeIfNeeded();
+	}
+
+	private async authorizeIfNeeded() {
 		if (!this.spotify.getAccessToken()) {
 			await authorizeSpotifyWithPkce(this.spotify);
 		}
@@ -80,11 +86,14 @@ export class SpotifyArchiver {
 		}
 
 		await downloadSavedSongs(this.spotify, this.date);
-
-		exit(0);
 	}
 
-	organise() {
-		organise();
+	async organise() {
+		if (!this.userId) {
+			throw new Error("User ID not set");
+		}
+
+		await this.authorizeIfNeeded();
+		await organise(this.spotify, this.userId);
 	}
 }

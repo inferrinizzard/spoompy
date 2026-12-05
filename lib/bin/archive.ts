@@ -43,8 +43,12 @@ program
 
 program
 	.command("organise")
-	.description("Organise the latest archive into the existing folder structure")
-	.action(spotifyArchiver.organise);
+	.argument("<userId>", "Spotify user ID to archive")
+	.description("Organise archived playlists using the Spotify folder hierarchy")
+	.action((userId) => {
+		spotifyArchiver.setUserId(userId);
+		return spotifyArchiver.organise();
+	});
 
 program
 	.command("all")
@@ -54,7 +58,7 @@ program
 		spotifyArchiver.setUserId(userId);
 		await spotifyArchiver.archivePlaylists();
 		await spotifyArchiver.archiveSaved();
-		spotifyArchiver.organise();
+		await spotifyArchiver.organise();
 	});
 
 program.parse();
