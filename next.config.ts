@@ -1,12 +1,8 @@
-/** @type {import('next').NextConfig} */
+import type { NextConfig } from "next";
 
-const nextConfig = {
+const nextConfig: NextConfig = {
 	compiler: {
 		styledComponents: true,
-	},
-	experimental: {
-		esmExternals: "loose",
-		serverActions: true,
 	},
 	images: {
 		remotePatterns: [
@@ -25,8 +21,8 @@ const nextConfig = {
 		],
 	},
 	env: {
-		mock: true,
+		mock: "true",
 	},
 };
 
-module.exports = nextConfig;
+export default nextConfig;
