@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useEffect } from "react";
-
-import { Spacer, Text } from "@/styles/primitives";
-import HomeLink from "@/components/HomeLink";
+import type React from "react";
+import { useEffect } from "react";
 import AuthMain from "@/components/auth/AuthMain";
+import HomeLink from "@/components/HomeLink";
 import { useAppDispatch, useAppSelector } from "@/redux/client";
 import {
 	selectAuthStatus,
 	selectUserDetails,
 	setUserDetails,
 } from "@/redux/slices/userSlice";
+import { Spacer, Text } from "@/styles/primitives";
 
 import styles from "../page.module.css";
 
