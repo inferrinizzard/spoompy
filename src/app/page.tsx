@@ -1,15 +1,14 @@
 import { redirect } from "next/navigation";
-
-import store from "@/redux/store";
 import { getUserDetails, getUserPlaylists, logOut } from "@/redux/actions";
 import { readAuthSession } from "@/redux/actions/server/init";
-import { getServerCookieString } from "@/actions/cookies/serverCookies";
-import { SPOTIFY_AUTH_COOKIE } from "@/spotify";
+import store from "@/redux/store";
 
 import LandingMain from "./landing/main";
 
 const Home: Next.RSC = async ({ searchParams }) => {
-	readAuthSession();
+	const { error } = await searchParams;
+
+	await readAuthSession();
 
 	const isAuthed = store.getState().user.isAuthed;
 	const userDetails = store.getState().user.userDetails;
@@ -19,15 +18,13 @@ const Home: Next.RSC = async ({ searchParams }) => {
 		await getUserPlaylists();
 	}
 
-	// remove server cookie and redirect to home after login cancel
-	if (searchParams.error === "access_denied") {
-		logOut();
+	// Reset auth state if Spotify authorization was denied.
+	if (error === "access_denied") {
+		await logOut();
 		redirect("/");
 	}
 
-	const serverCookie = await getServerCookieString(SPOTIFY_AUTH_COOKIE);
-
-	return <LandingMain serverCookie={serverCookie} />;
+	return <LandingMain />;
 };
 
 export default Home;

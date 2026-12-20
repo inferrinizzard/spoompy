@@ -1,17 +1,20 @@
-import NextAuth from "next-auth";
-import type { JWT } from "next-auth/jwt";
-
 import type { AccessToken } from "@spotify/web-api-ts-sdk";
 
 declare module "next-auth" {
+	type SpotifySessionToken = Required<Omit<AccessToken, "refresh_token">>;
+
 	interface Session {
-		token: JWT;
+		spotifyAccessToken?: SpotifySessionToken;
+		error?: string;
 	}
 }
 
 declare module "next-auth/jwt" {
-	interface JWT extends AccessToken {
-		scope: string;
-		id: string;
+	interface JWT {
+		access_token?: string;
+		expires_at?: number;
+		refresh_token?: string;
+		token_type?: string;
+		error?: string;
 	}
 }

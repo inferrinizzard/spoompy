@@ -14,11 +14,7 @@ import { Spacer, Text } from "@/styles/primitives";
 
 import styles from "../page.module.css";
 
-export interface LandingProps {
-	readonly serverCookie: string | null;
-}
-
-const LandingMain: React.FC<LandingProps> = ({ serverCookie }) => {
+const LandingMain: React.FC = () => {
 	const dispatch = useAppDispatch();
 	const isAuthed = useAppSelector(selectAuthStatus);
 	const userDetails = useAppSelector(selectUserDetails);
@@ -39,7 +35,7 @@ const LandingMain: React.FC<LandingProps> = ({ serverCookie }) => {
 			<HomeLink disabled={!isAuthed} href="/analysis" text="Data Analysis" />
 			<HomeLink disabled={!isAuthed} href="/archive" text="Archive Playlists" />
 
-			<AuthMain serverCookie={serverCookie} />
+			<AuthMain />
 
 			{userDetails && (
 				<>

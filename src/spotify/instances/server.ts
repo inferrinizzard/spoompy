@@ -1,4 +1,5 @@
 import {
+	type AccessToken,
 	ConsoleLoggingErrorHandler,
 	type SdkOptions,
 	SpotifyApi,
@@ -6,48 +7,26 @@ import {
 } from "@spotify/web-api-ts-sdk";
 
 import { getServerSession } from "@/lib/auth/getServerSession";
-import { type PlaylistRef } from "@/types/api";
+import type { PlaylistRef } from "@/types/api";
 
-import { SPOTIFY_CLIENT_ID, SPOTIFY_SCOPES } from "../constants";
+import { SPOTIFY_CLIENT_ID } from "../constants";
 import { handleRateLimitedError } from "../handlers";
-
-let serverSpotify: ServerSpotifyInstance | null;
+import type { SpotifySessionToken } from "next-auth";
 
 export class ServerSpotifyInstance {
-	public sdk!: SpotifyApi;
+	public sdk: SpotifyApi;
 
-	public refreshTimer?: ReturnType<typeof setTimeout>;
-
-	private readonly sdkConfig: SdkOptions;
-
-	public constructor(apiConfig: SdkOptions = {}) {
-		this.sdkConfig = {
+	public constructor(token: SpotifySessionToken, apiConfig: SdkOptions = {}) {
+		const sdkConfig: SdkOptions = {
 			...apiConfig,
 			responseValidator: { validateResponse: handleRateLimitedError },
 		};
-
-		let sdk: SpotifyApi;
-		getServerSession()
-			.then((session) => {
-				if (session) {
-					sdk = SpotifyApi.withAccessToken(
-						SPOTIFY_CLIENT_ID,
-						session.token,
-						this.sdkConfig,
-					);
-				}
-			})
-			.finally(() => {
-				if (!sdk) {
-					sdk = SpotifyApi.withClientCredentials(
-						SPOTIFY_CLIENT_ID,
-						process.env.SPOTIFY_SECRET ?? "",
-						SPOTIFY_SCOPES,
-					);
-				}
-
-				this.sdk = sdk;
-			});
+		const accessToken: AccessToken = { ...token, refresh_token: "" };
+		this.sdk = SpotifyApi.withAccessToken(
+			SPOTIFY_CLIENT_ID,
+			accessToken,
+			sdkConfig,
+		);
 	}
 
 	public getUserDetails = async (): Promise<User> => {
@@ -93,26 +72,24 @@ const spotifySdkConfig: SdkOptions = {
 	errorHandler: new ConsoleLoggingErrorHandler(),
 };
 
-export const getServerSpotify = (): ServerSpotifyInstance => {
-	if (!serverSpotify) {
-		if (process.env.NODE_ENV === "production") {
-			serverSpotify = new ServerSpotifyInstance(spotifySdkConfig);
-		} else {
-			if (!global.serverSpotify) {
-				global.serverSpotify = new ServerSpotifyInstance(spotifySdkConfig);
-			}
-
-			serverSpotify = global.serverSpotify;
-		}
+export const getServerSpotify = async (): Promise<ServerSpotifyInstance> => {
+	const session = await getServerSession();
+	if (session?.error) {
+		throw new Error(`Spotify session refresh failed: ${session.error}`);
+	}
+	if (!session?.spotifyAccessToken) {
+		throw new Error(
+			"No Spotify access token is available in the server session",
+		);
+	}
+	if (session.spotifyAccessToken.expires <= Date.now()) {
+		throw new Error(
+			"The server session contains an expired Spotify access token",
+		);
 	}
 
-	return serverSpotify as ServerSpotifyInstance;
-};
-
-export const serverSpotifyLogout = (): void => {
-	serverSpotify?.sdk.logOut();
-	serverSpotify = null;
-	if (process.env.NODE_ENV !== "production") {
-		global.serverSpotify = null as unknown as ServerSpotifyInstance;
-	}
+	return new ServerSpotifyInstance(
+		session.spotifyAccessToken,
+		spotifySdkConfig,
+	);
 };
