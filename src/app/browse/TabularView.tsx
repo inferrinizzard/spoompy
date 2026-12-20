@@ -13,12 +13,12 @@ import {
 	selectArtists,
 	selectTracks,
 } from "@/redux/slices/playlistSlice";
-import { type PlaylistTrackEntityWithNormalizedArtistsAndAlbums } from "@/types/schema";
+import type { PlaylistTrackEntityWithNormalizedArtistsAndAlbums } from "@/types/schema";
 
 import Filter from "./components/Filter";
+import PlaylistTable from "./components/PlaylistTable";
 import Search from "./components/Search";
 import Stepper from "./components/Stepper";
-import PlaylistTable from "./components/PlaylistTable";
 
 export interface PlaylistTrackEntityWithPlaylist
 	extends PlaylistTrackEntityWithNormalizedArtistsAndAlbums {

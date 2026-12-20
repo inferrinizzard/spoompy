@@ -1,11 +1,11 @@
 "use client";
 
-import { redirect, RedirectType } from "next/navigation";
+import { RedirectType, redirect } from "next/navigation";
 
-import { useAppSelector } from "@/redux/client";
-import { selectAuthStatus } from "@/redux/slices/userSlice";
 import Navbar from "@/components/Navbar";
 import ReturnButton from "@/components/ReturnButton";
+import { useAppSelector } from "@/redux/client";
+import { selectAuthStatus } from "@/redux/slices/userSlice";
 
 import ArchiveMain from "./main";
 

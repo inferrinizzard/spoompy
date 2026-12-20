@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 
 import { Button } from "@/styles/primitives";
-
-import TabularView from "./TabularView";
 import PlaylistView from "./PlaylistView";
+import TabularView from "./TabularView";
 
 export interface BrowseProps {}
 
