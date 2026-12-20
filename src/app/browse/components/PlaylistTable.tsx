@@ -10,7 +10,7 @@ import {
 	selectPlaylists,
 } from "@/redux/slices/playlistSlice";
 import { formatDate } from "@/utils/dateFormat";
-
+import { tableSort } from "@/utils/sort";
 import type { PlaylistTrackEntityWithPlaylist } from "../TabularView";
 import { tableCell } from "./PlaylistTable.css";
 
@@ -50,10 +50,27 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 	const getSortIcon = (column: string) =>
 		sort?.column === column ? (sort.asc ? "▲" : "▼") : "";
 
-	const playlistSlice = tracks.slice(
-		slice.index * slice.size,
-		(slice.index + 1) * slice.size,
-	);
+	const playlistSlice = tracks
+		.slice(slice.index * slice.size, (slice.index + 1) * slice.size)
+		.sort((a, b) => {
+			if (sort?.column === "name") {
+				return tableSort(a.name, b.name, sort.asc);
+			}
+			if (sort?.column === "artists") {
+				return tableSort(
+					a.artists.map((id) => artists[id].name).join(", "),
+					b.artists.map((id) => artists[id].name).join(", "),
+					sort.asc,
+				);
+			}
+			if (sort?.column === "album") {
+				return tableSort(albums[a.album].name, albums[b.album].name, sort.asc);
+			}
+			if (sort?.column === "time") {
+				return tableSort(a.added_at, b.added_at, sort.asc);
+			}
+			return 0;
+		});
 
 	return (
 		<table style={{ width: "100%" }}>

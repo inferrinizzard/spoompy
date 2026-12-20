@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppDispatch } from "@/redux/client";
-import { setSearch } from "@/redux/slices/browseSlice";
+import { setSearch, setSliceIndex } from "@/redux/slices/browseSlice";
 
 export interface SearchProps {}
 
@@ -10,7 +10,10 @@ const Search: React.FC<SearchProps> = () => {
 
 	return (
 		<input
-			onChange={(e) => dispatch(setSearch(e.target.value))}
+			onChange={(e) => {
+				dispatch(setSearch(e.target.value));
+				dispatch(setSliceIndex(0));
+			}}
 			placeholder="Search"
 			type="search"
 		/>
