@@ -1,18 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAppDispatch, useAppSelector } from "@/redux/client";
-import { selectSlice, selectSort, setSort } from "@/redux/slices/browseSlice";
+import {
+	selectSearch,
+	selectSlice,
+	selectSort,
+	setSort,
+} from "@/redux/slices/browseSlice";
 import {
 	selectAlbums,
 	selectArtists,
 	selectPlaylists,
 } from "@/redux/slices/playlistSlice";
 import { formatDate } from "@/utils/dateFormat";
-
 import type { PlaylistTrackEntityWithPlaylist } from "../TabularView";
 import { tableCell } from "./PlaylistTable.css";
+
+const searchHighlightName = "playlist-search-match";
+
+const escapeRegExp = (value: string) =>
+	value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export interface PlaylistTableProps {
 	tracks: PlaylistTrackEntityWithPlaylist[];
@@ -27,11 +36,13 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 
 	const sort = useAppSelector(selectSort);
 	const slice = useAppSelector(selectSlice);
+	const search = useAppSelector(selectSearch);
 
 	const [flags, setFlags] = useState({
 		showId: false,
 		showUserId: false,
 	});
+	const tableRef = useRef<HTMLTableElement>(null);
 
 	const handleSort = (column: string) => {
 		const nextSort = () => {
@@ -50,13 +61,55 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 	const getSortIcon = (column: string) =>
 		sort?.column === column ? (sort.asc ? "▲" : "▼") : "";
 
-	const playlistSlice = tracks.slice(
-		slice.index * slice.size,
-		(slice.index + 1) * slice.size,
+	const playlistSlice = useMemo(
+		() =>
+			tracks.slice(slice.index * slice.size, (slice.index + 1) * slice.size),
+		[tracks, slice.index, slice.size],
 	);
 
+	useEffect(() => {
+		const highlightRegistry = CSS.highlights;
+		if (!highlightRegistry) {
+			return;
+		}
+
+		const tableBody = tableRef.current?.tBodies.item(0);
+		if (!tableBody || !search || !playlistSlice.length) {
+			highlightRegistry.delete(searchHighlightName);
+			return;
+		}
+
+		const pattern = new RegExp(escapeRegExp(search), "gi");
+		const ranges: Range[] = [];
+		const walker = document.createTreeWalker(tableBody, NodeFilter.SHOW_TEXT);
+
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const text = node.textContent ?? "";
+			pattern.lastIndex = 0;
+
+			let match = pattern.exec(text);
+			while (match) {
+				const range = document.createRange();
+				range.setStart(node, match.index);
+				range.setEnd(node, match.index + match[0].length);
+				ranges.push(range);
+				match = pattern.exec(text);
+			}
+		}
+
+		if (ranges.length) {
+			highlightRegistry.set(searchHighlightName, new Highlight(...ranges));
+		} else {
+			highlightRegistry.delete(searchHighlightName);
+		}
+
+		return () => {
+			highlightRegistry.delete(searchHighlightName);
+		};
+	}, [search, playlistSlice]);
+
 	return (
-		<table style={{ width: "100%" }}>
+		<table ref={tableRef} style={{ width: "100%" }}>
 			<thead>
 				<tr>
 					<th>{"Playlist"}</th>
