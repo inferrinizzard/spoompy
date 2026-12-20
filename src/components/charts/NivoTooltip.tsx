@@ -1,7 +1,9 @@
-import { type BarTooltipProps } from "@nivo/bar";
-import { type SliceTooltipProps } from "@nivo/line";
+import type { BarTooltipProps } from "@nivo/bar";
+import type { SliceTooltipProps } from "@nivo/line";
 
-import store from "@/redux/store";
+import { useAppSelector } from "@/redux/client";
+import { selectTimeStep } from "@/redux/slices/analysisSlice";
+import { selectPlaylists } from "@/redux/slices/playlistSlice";
 import { formatDate } from "@/utils/dateFormat";
 
 interface ColourSquareProps {
@@ -26,8 +28,8 @@ const tooltipStyle = {
 };
 
 export const NivoSliceTooltip: React.FC<SliceTooltipProps> = ({ slice }) => {
-	const playlists = store.getState().playlist.playlists;
-	const timeStep = store.getState().analysis.timeStep;
+	const playlists = useAppSelector(selectPlaylists);
+	const timeStep = useAppSelector(selectTimeStep);
 
 	return (
 		<div style={tooltipStyle}>
@@ -52,7 +54,7 @@ export const NivoSliceTooltip: React.FC<SliceTooltipProps> = ({ slice }) => {
 };
 
 export const NivoBarTooltip = <T,>(props: BarTooltipProps<T>) => {
-	const playlists = store.getState().playlist.playlists;
+	const playlists = useAppSelector(selectPlaylists);
 
 	return (
 		<div style={{ ...tooltipStyle, display: "flex", gap: "0.5rem" }}>

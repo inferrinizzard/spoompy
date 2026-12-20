@@ -1,7 +1,9 @@
 import { useOrdinalColorScale } from "@nivo/colors";
 import { type DatumValue, ResponsiveLine } from "@nivo/line";
 
-import store from "@/redux/store";
+import { useAppSelector } from "@/redux/client";
+import { selectTimeStep } from "@/redux/slices/analysisSlice";
+import { selectPlaylists } from "@/redux/slices/playlistSlice";
 import { chartTheme } from "@/utils/chartTheme";
 import { formatDate } from "@/utils/dateFormat";
 
@@ -14,8 +16,8 @@ export interface LineChartProps {
 }
 
 export const LineChart = ({ datasets }: LineChartProps) => {
-	const playlists = store.getState().playlist.playlists;
-	const timeStep = store.getState().analysis.timeStep;
+	const playlists = useAppSelector(selectPlaylists);
+	const timeStep = useAppSelector(selectTimeStep);
 
 	const chartData = Object.entries(datasets).map(([id, data]) => ({
 		id,
