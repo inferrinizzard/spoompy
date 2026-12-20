@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
 			},
 			{
 				protocol: "https",
+				hostname: "image-cdn-*.spotifycdn.com",
+				port: "",
+				pathname: "/image/**",
+			},
+			{
+				protocol: "https",
 				hostname: "mosaic.scdn.co",
 				port: "",
 				pathname: "/**",

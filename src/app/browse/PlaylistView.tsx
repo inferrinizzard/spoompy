@@ -9,7 +9,7 @@ import { Text } from "@/styles/primitives";
 
 import Search from "./components/Search";
 
-export interface PlaylistViewProps {}
+export type PlaylistViewProps = {};
 
 export const PlaylistView = () => {
 	const playlists = useAppSelector(selectPlaylists);
@@ -31,7 +31,7 @@ export const PlaylistView = () => {
 						<Image
 							alt={playlist.name}
 							height={150}
-							src={playlist.images[0].url}
+							src={playlist.images?.[0]?.url ?? null}
 							style={{ aspectRatio: "1/1" }}
 							width={150}
 						/>
