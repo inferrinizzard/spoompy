@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAppDispatch, useAppSelector } from "@/redux/client";
 import {
@@ -68,9 +68,14 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 	);
 
 	useEffect(() => {
+		const highlightRegistry = CSS.highlights;
+		if (!highlightRegistry) {
+			return;
+		}
+
 		const tableBody = tableRef.current?.tBodies.item(0);
-		if (!tableBody || !search) {
-			CSS.highlights.delete(searchHighlightName);
+		if (!tableBody || !search || !playlistSlice.length) {
+			highlightRegistry.delete(searchHighlightName);
 			return;
 		}
 
@@ -93,15 +98,15 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 		}
 
 		if (ranges.length) {
-			CSS.highlights.set(searchHighlightName, new Highlight(...ranges));
+			highlightRegistry.set(searchHighlightName, new Highlight(...ranges));
 		} else {
-			CSS.highlights.delete(searchHighlightName);
+			highlightRegistry.delete(searchHighlightName);
 		}
 
 		return () => {
-			CSS.highlights.delete(searchHighlightName);
+			highlightRegistry.delete(searchHighlightName);
 		};
-	}, [search, tracks, slice.index, slice.size, sort, artists, albums]);
+	}, [search, playlistSlice]);
 
 	return (
 		<table ref={tableRef} style={{ width: "100%" }}>
