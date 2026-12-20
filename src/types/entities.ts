@@ -1,4 +1,4 @@
-import { type MergeTypes } from "./util";
+import type { MergeTypes } from "./util";
 
 interface IdObj {
 	id: string;

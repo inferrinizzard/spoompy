@@ -6,23 +6,22 @@ import {
 	SpotifyApi,
 	type User,
 } from "@spotify/web-api-ts-sdk";
-
-import { trimPlaylist, trimTrack } from "@/utils/normalizr/trim";
-import {
-	type PlaylistRef,
-	type PlaylistTracksRef,
-	type SpotifyPlaylist,
-	type SpotifyTrack,
+import type {
+	PlaylistRef,
+	PlaylistTracksRef,
+	SpotifyPlaylist,
+	SpotifyTrack,
 } from "@/types/api";
-import { type CacheResult } from "@/types/util";
-
-import { HOME_URL, SPOTIFY_CLIENT_ID, SPOTIFY_SCOPES } from "../constants";
+import type { CacheResult } from "@/types/util";
+import { trimPlaylist, trimTrack } from "@/utils/normalizr/trim";
+import type { SpotifySessionToken } from "next-auth";
 import { EntityCache } from "../utils/entityCache";
 import {
 	buildPlaylistFields,
 	buildTrackItemFields,
 } from "../utils/fieldBuilder";
 import { type RequestBatch, RequestQueue } from "../utils/requestQueue";
+import { ServerSessionAuthStrategy } from "./ServerSessionAuthStrategy";
 
 let clientSpotify: ClientSpotifyInstance | null;
 
@@ -34,6 +33,7 @@ export class ClientSpotifyInstance {
 	public cache: EntityCache;
 
 	private readonly queue: RequestQueue;
+	private readonly authStrategy: ServerSessionAuthStrategy;
 
 	public constructor(apiConfig: SdkOptions = {}) {
 		this.cache = new EntityCache();
@@ -43,14 +43,13 @@ export class ClientSpotifyInstance {
 			...apiConfig,
 			cachingStrategy: new LocalStorageCachingStrategy(),
 		};
-
-		this.sdk = SpotifyApi.withUserAuthorization(
-			SPOTIFY_CLIENT_ID,
-			HOME_URL,
-			SPOTIFY_SCOPES,
-			this.sdkConfig,
-		);
+		this.authStrategy = new ServerSessionAuthStrategy();
+		this.sdk = new SpotifyApi(this.authStrategy, this.sdkConfig);
 	}
+
+	public setAccessToken = (token: SpotifySessionToken): void => {
+		this.authStrategy.setSessionToken(token);
+	};
 
 	public getUserDetails = async (): Promise<User> => {
 		return await this.sdk.currentUser.profile();
@@ -138,8 +137,8 @@ export class ClientSpotifyInstance {
 	public getAllPlaylists = async (
 		playlists: PlaylistRef[],
 	): Promise<RequestBatch<SpotifyPlaylist>> => {
-		let thunkIds: string[] = [];
-		let cachedPlaylists: SpotifyPlaylist[] = [];
+		const thunkIds: string[] = [];
+		const cachedPlaylists: SpotifyPlaylist[] = [];
 
 		for (const playlist of playlists) {
 			const playlistCacheResult = this._getPlaylist(playlist);
@@ -167,7 +166,7 @@ export class ClientSpotifyInstance {
 	public getPlaylistTracks = async (
 		playlistTrackRequests: Array<{ id: string; offset: number }>,
 	): Promise<RequestBatch<PlaylistTracksRef>> => {
-		let thunkIds = [];
+		const thunkIds = [];
 
 		for (const trackRequest of playlistTrackRequests) {
 			const getPlaylistTracksThunk = async (): Promise<PlaylistTracksRef> =>

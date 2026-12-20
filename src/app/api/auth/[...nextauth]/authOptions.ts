@@ -1,10 +1,14 @@
 import type { NextAuthOptions } from "next-auth";
 
-import spotifyProvider from "./spotifyProvider";
+import { SPOTIFY_TOKEN_REFRESH_BUFFER_MS } from "@/spotify/constants";
 import { refreshAccessToken } from "./refreshToken";
+import spotifyProvider from "./spotifyProvider";
 
 export const authOptions: NextAuthOptions = {
 	debug: process.env.NODE_ENV === "development",
+	session: {
+		strategy: "jwt",
+	},
 	providers: [spotifyProvider],
 	callbacks: {
 		// async redirect({ url, baseUrl }) {
@@ -17,43 +21,49 @@ export const authOptions: NextAuthOptions = {
 		async jwt({ token, account, user }) {
 			// Initial sign in
 			if (account && user) {
-				if (account.token_type) {
-					token.token_type = account.token_type;
-				}
-				if (account.access_token) {
-					token.access_token = account.access_token;
-				}
-				if (account.expires_at) {
-					const startTime = Date.now();
-					token.expires = startTime + account.expires_at * 1000;
-					token.expires_in = (account?.expires_at ?? 0) - startTime / 1000;
-				}
-				if (account.refresh_token) {
-					token.refresh_token = account.refresh_token;
-				}
-				if (account.scope) {
-					token.scope = account.scope;
-				}
-				if (account.providerAccountId) {
-					token.id = account.providerAccountId;
-				}
+				const expiresAt = Number(account.expires_at);
+				const expiresAtMs =
+					Number.isFinite(expiresAt) && expiresAt > 0
+						? expiresAt * 1000
+						: Date.now() + Number(account.expires_in ?? 3600) * 1000;
 
+				return {
+					...token,
+					access_token: account.access_token,
+					token_type: account.token_type ?? "Bearer",
+					expires_at: expiresAtMs,
+					refresh_token: account.refresh_token,
+					error: undefined,
+				};
+			}
+
+			if (
+				token.expires_at &&
+				Date.now() < token.expires_at - SPOTIFY_TOKEN_REFRESH_BUFFER_MS
+			) {
 				return token;
 			}
 
-			// Return previous token if the access token has not expired yet
-			if (token.expires && Date.now() < token.expires) {
-				return token;
-			}
-
-			// Access token has expired, try to update it
 			return refreshAccessToken(token);
 		},
 		async session({ session, token }) {
-			return {
-				...session,
-				token,
-			};
+			if (token.error) {
+				session.error = token.error;
+				return session;
+			}
+
+			if (token.access_token && token.expires_at) {
+				session.spotifyAccessToken = {
+					access_token: token.access_token,
+					token_type: token.token_type ?? "Bearer",
+					expires: token.expires_at,
+					expires_in: Math.max(
+						0,
+						Math.floor((token.expires_at - Date.now()) / 1000),
+					),
+				};
+			}
+			return session;
 		},
 	},
 };

@@ -1,14 +1,14 @@
 "use server";
 
 import { getServerSession } from "@/auth/getServerSession";
-
-import store from "../../store";
 import { setAuthStatus } from "../../slices/userSlice";
+import store from "../../store";
 
 export const readAuthSession = async (): Promise<void> => {
 	const authSession = await getServerSession();
 	const hasValidAccessToken = !!(
-		authSession?.token.token_type && authSession?.token.expires > 0
+		authSession?.spotifyAccessToken?.access_token &&
+		authSession.spotifyAccessToken.expires > Date.now()
 	);
 
 	console.info(`[Init] Reading stored auth status: ${hasValidAccessToken}`);

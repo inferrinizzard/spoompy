@@ -1,7 +1,5 @@
-import { type ClientSpotifyInstance } from "@/spotify/instances/client";
-import { type ServerSpotifyInstance } from "@/spotify/instances/server";
+import type { ClientSpotifyInstance } from "@/spotify/instances/client";
 
 export declare global {
 	var clientSpotify: ClientSpotifyInstance;
-	var serverSpotify: ServerSpotifyInstance;
 }

@@ -1,24 +1,20 @@
 "use client";
 
-import React, { useEffect } from "react";
-
-import { Spacer, Text } from "@/styles/primitives";
-import HomeLink from "@/components/HomeLink";
+import type React from "react";
+import { useEffect } from "react";
 import AuthMain from "@/components/auth/AuthMain";
+import HomeLink from "@/components/HomeLink";
 import { useAppDispatch, useAppSelector } from "@/redux/client";
 import {
 	selectAuthStatus,
 	selectUserDetails,
 	setUserDetails,
 } from "@/redux/slices/userSlice";
+import { Spacer, Text } from "@/styles/primitives";
 
 import styles from "../page.module.css";
 
-export interface LandingProps {
-	readonly serverCookie: string | null;
-}
-
-const LandingMain: React.FC<LandingProps> = ({ serverCookie }) => {
+const LandingMain: React.FC = () => {
 	const dispatch = useAppDispatch();
 	const isAuthed = useAppSelector(selectAuthStatus);
 	const userDetails = useAppSelector(selectUserDetails);
@@ -39,7 +35,7 @@ const LandingMain: React.FC<LandingProps> = ({ serverCookie }) => {
 			<HomeLink disabled={!isAuthed} href="/analysis" text="Data Analysis" />
 			<HomeLink disabled={!isAuthed} href="/archive" text="Archive Playlists" />
 
-			<AuthMain serverCookie={serverCookie} />
+			<AuthMain />
 
 			{userDetails && (
 				<>
