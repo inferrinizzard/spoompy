@@ -1,10 +1,12 @@
-import type { BarTooltipProps } from "@nivo/bar";
+import type { BarDatum, BarTooltipProps } from "@nivo/bar";
 import type { SliceTooltipProps } from "@nivo/line";
 
 import { useAppSelector } from "@/redux/client";
 import { selectTimeStep } from "@/redux/slices/analysisSlice";
 import { selectPlaylists } from "@/redux/slices/playlistSlice";
 import { formatDate } from "@/utils/dateFormat";
+
+import type { SliceLineSeries } from "./LineChart";
 
 interface ColourSquareProps {
 	colour: string;
@@ -27,7 +29,9 @@ const tooltipStyle = {
 	border: "1px solid #ccc",
 };
 
-export const NivoSliceTooltip: React.FC<SliceTooltipProps> = ({ slice }) => {
+export const NivoSliceTooltip: React.FC<SliceTooltipProps<SliceLineSeries>> = ({
+	slice,
+}) => {
 	const playlists = useAppSelector(selectPlaylists);
 	const timeStep = useAppSelector(selectTimeStep);
 
@@ -39,9 +43,9 @@ export const NivoSliceTooltip: React.FC<SliceTooltipProps> = ({ slice }) => {
 					{slice.points.map((point) => (
 						<tr key={`slice-tooltip-${point.id}`}>
 							<td>
-								<ColourSquare colour={point.serieColor} />
+								<ColourSquare colour={point.seriesColor} />
 							</td>
-							<td>{playlists[point.serieId].name}</td>
+							<td>{playlists[point.seriesId].name}</td>
 							<td>
 								<b>{point.data.y.toString()}</b>
 							</td>
@@ -53,7 +57,7 @@ export const NivoSliceTooltip: React.FC<SliceTooltipProps> = ({ slice }) => {
 	);
 };
 
-export const NivoBarTooltip = <T,>(props: BarTooltipProps<T>) => {
+export const NivoBarTooltip = (props: BarTooltipProps<BarDatum>) => {
 	const playlists = useAppSelector(selectPlaylists);
 
 	return (

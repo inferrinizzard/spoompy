@@ -1,5 +1,6 @@
 import { useOrdinalColorScale } from "@nivo/colors";
-import { type DatumValue, ResponsiveLine } from "@nivo/line";
+import type { DatumValue } from "@nivo/core";
+import { ResponsiveLine } from "@nivo/line";
 
 import { useAppSelector } from "@/redux/client";
 import { selectTimeStep } from "@/redux/slices/analysisSlice";
@@ -15,6 +16,11 @@ export interface LineChartProps {
 	readonly datasets: Record<string, { x: DatumValue; y: number }[]>;
 }
 
+export type SliceLineSeries = {
+	id: keyof LineChartProps["datasets"];
+	data: LineChartProps["datasets"][keyof LineChartProps["datasets"]];
+};
+
 export const LineChart = ({ datasets }: LineChartProps) => {
 	const playlists = useAppSelector(selectPlaylists);
 	const timeStep = useAppSelector(selectTimeStep);
@@ -22,7 +28,7 @@ export const LineChart = ({ datasets }: LineChartProps) => {
 	const chartData = Object.entries(datasets).map(([id, data]) => ({
 		id,
 		data,
-	}));
+	})) as SliceLineSeries[];
 
 	const getColor = useOrdinalColorScale({ scheme: "nivo" }, "id");
 
