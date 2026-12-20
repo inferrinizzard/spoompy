@@ -1,18 +1,12 @@
-"use client";
+import type { ComponentPropsWithoutRef, CSSProperties } from "react";
 
-import { ComponentPropsWithoutRef } from "react";
-import styled from "styled-components";
-
+import { classNames } from "@/utils/classNames";
+import type { CssUnit } from "../types";
 import { parseCssUnit } from "../utils";
-import { type CssUnit, type TransientProps } from "../types";
+
+import { text } from "./Text.css";
 
 type TextType = "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-
-const StyledText = styled.div<TransientProps<TextProps>>`
-  ${(props) =>
-		props.$fontSize && `font-size: ${parseCssUnit(props.$fontSize)};`}
-  font-weight: 400;
-`;
 
 export interface TextProps {
 	as?: TextType;
@@ -23,7 +17,22 @@ export interface TextProps {
 const Text: React.FC<TextProps & ComponentPropsWithoutRef<TextType>> = ({
 	as = "p",
 	fontSize,
+	className,
+	style,
 	...props
-}) => <StyledText $fontSize={fontSize} as={as} {...props} />;
+}) => {
+	const Element = as;
+	const dynamicStyle: CSSProperties = fontSize
+		? { fontSize: parseCssUnit(fontSize), ...style }
+		: (style ?? {});
+
+	return (
+		<Element
+			className={classNames(text, className ?? "")}
+			style={dynamicStyle}
+			{...props}
+		/>
+	);
+};
 
 export default Text;

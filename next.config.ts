@@ -1,10 +1,8 @@
+import { createVanillaExtractPlugin } from "@vanilla-extract/next-plugin";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
 	allowedDevOrigins: ["127.0.0.1"],
-	compiler: {
-		styledComponents: true,
-	},
 	images: {
 		remotePatterns: [
 			{
@@ -26,4 +24,8 @@ const nextConfig: NextConfig = {
 	},
 };
 
-export default nextConfig;
+const withVanillaExtract = createVanillaExtractPlugin({
+	unstable_turbopack: { mode: "auto" },
+});
+
+export default withVanillaExtract(nextConfig);

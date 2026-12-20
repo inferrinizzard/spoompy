@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import styled from "styled-components";
 
 import { useAppDispatch, useAppSelector } from "@/redux/client";
 import { selectSlice, selectSort, setSort } from "@/redux/slices/browseSlice";
@@ -12,11 +11,8 @@ import {
 } from "@/redux/slices/playlistSlice";
 import { formatDate } from "@/utils/dateFormat";
 
-import { type PlaylistTrackEntityWithPlaylist } from "../TabularView";
-
-const TableCell = styled.td`
-  padding: 0.5rem 1rem;
-`;
+import type { PlaylistTrackEntityWithPlaylist } from "../TabularView";
+import { tableCell } from "./PlaylistTable.css";
 
 export interface PlaylistTableProps {
 	tracks: PlaylistTrackEntityWithPlaylist[];
@@ -83,17 +79,19 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 			<tbody>
 				{playlistSlice.map((track) => (
 					<tr key={track.playlist + track.id}>
-						<TableCell>{playlists[track.playlist].name}</TableCell>
-						<TableCell>{track.name}</TableCell>
-						<TableCell>
+						<td className={tableCell}>{playlists[track.playlist].name}</td>
+						<td className={tableCell}>{track.name}</td>
+						<td className={tableCell}>
 							{track.artists.map((id) => artists[id].name).join(", ")}
-						</TableCell>
-						<TableCell>{albums[track.album].name}</TableCell>
-						<TableCell style={{ whiteSpace: "nowrap" }}>
+						</td>
+						<td className={tableCell}>{albums[track.album].name}</td>
+						<td className={tableCell} style={{ whiteSpace: "nowrap" }}>
 							{formatDate(new Date(track.added_at), "day")}
-						</TableCell>
-						{flags.showId && <TableCell>{track.id}</TableCell>}
-						{flags.showUserId && <TableCell>{track.added_by}</TableCell>}
+						</td>
+						{flags.showId && <td className={tableCell}>{track.id}</td>}
+						{flags.showUserId && (
+							<td className={tableCell}>{track.added_by}</td>
+						)}
 					</tr>
 				))}
 			</tbody>
