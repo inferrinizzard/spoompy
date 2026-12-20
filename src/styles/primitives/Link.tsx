@@ -1,6 +1,8 @@
 import NextLink, { type LinkProps as NextLinkProps } from "next/link";
 import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
-import { classNames } from "../../utils/classNames";
+
+import { classNames } from "@/utils/classNames";
+
 import { disabledLink, link } from "./Link.css";
 
 export interface LinkProps {

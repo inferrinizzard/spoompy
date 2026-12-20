@@ -1,6 +1,8 @@
 import NextImage, { type ImageProps as NextImageProps } from "next/image";
 import type { ComponentPropsWithoutRef } from "react";
-import { classNames } from "../../utils/classNames";
+
+import { classNames } from "@/utils/classNames";
+
 import { image, imageContainer } from "./Image.css";
 
 export type ImageProps = object;

@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef, CSSProperties } from "react";
 
-import { classNames } from "../../utils/classNames";
+import { classNames } from "@/utils/classNames";
 import type { CssUnit } from "../types";
 import { parseCssUnit } from "../utils";
 
