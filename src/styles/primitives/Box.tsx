@@ -1,20 +1,12 @@
-"use client";
+import type { ComponentPropsWithoutRef, ElementType } from "react";
 
-import { ComponentPropsWithoutRef, PropsWithChildren } from "react";
-import styled from "styled-components";
+export type BoxProps<T extends ElementType = "div"> = {
+	as?: T;
+} & ComponentPropsWithoutRef<T>;
 
-const StyledBox = styled.div``;
-
-export interface BoxProps {
-	as?: keyof HTMLElementTagNameMap;
-}
-
-const Box: React.FC<
-	PropsWithChildren<BoxProps> & ComponentPropsWithoutRef<"div">
-> = ({ as = "div", children, ...props }) => (
-	<StyledBox as={as} {...props}>
-		{children}
-	</StyledBox>
-);
+const Box = <T extends ElementType = "div">({ as, ...props }: BoxProps<T>) => {
+	const Element = as ?? "div";
+	return <Element {...props} />;
+};
 
 export default Box;

@@ -1,24 +1,7 @@
-"use client";
-
-import NextLink, { LinkProps as NextLinkProps } from "next/link";
-import { ComponentPropsWithoutRef, PropsWithChildren } from "react";
-import styled from "styled-components";
-
-const StyledLink = styled(NextLink)<LinkProps>`
-  ${(props) =>
-		props.disabled &&
-		`
-		border: none;
-		background-color: transparent;
-		cursor: not-allowed;
-    text-decoration: none;
-  `}
-
-  &:hover {
-    color: ${({ theme }) => theme.colours.green};
-    text-decoration: underline;
-  }
-`;
+import NextLink, { type LinkProps as NextLinkProps } from "next/link";
+import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
+import { classNames } from "../../utils/classNames";
+import { disabledLink, link } from "./Link.css";
 
 export interface LinkProps {
 	disabled?: boolean;
@@ -26,11 +9,24 @@ export interface LinkProps {
 
 const Link: React.FC<
 	PropsWithChildren<LinkProps> & NextLinkProps & ComponentPropsWithoutRef<"a">
-> = ({ disabled, children, ...props }) => {
+> = ({ disabled, children, className, ...props }) => {
+	const linkClassName = classNames(
+		disabled ? disabledLink : link,
+		className ?? "",
+	);
+
+	if (disabled) {
+		return (
+			<button className={linkClassName} disabled type="button">
+				{children}
+			</button>
+		);
+	}
+
 	return (
-		<StyledLink as={disabled ? "button" : "a"} disabled={disabled} {...props}>
+		<NextLink className={linkClassName} {...props}>
 			{children}
-		</StyledLink>
+		</NextLink>
 	);
 };
 

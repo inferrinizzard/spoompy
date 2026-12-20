@@ -1,38 +1,35 @@
-"use client";
+import NextImage, { type ImageProps as NextImageProps } from "next/image";
+import type { ComponentPropsWithoutRef } from "react";
+import { classNames } from "../../utils/classNames";
+import { image, imageContainer } from "./Image.css";
 
-import NextImage, { ImageProps as NextImageProps } from "next/image";
-import { ComponentPropsWithoutRef } from "react";
-import styled from "styled-components";
-
-interface StyledImageContainerProps {
-	height: NextImageProps["height"];
-	width: NextImageProps["width"];
-}
-
-const StyledImageContainer = styled.div<StyledImageContainerProps>`
-  height: ${(props) => `${props.height}px`};
-  width: ${(props) => `${props.width}px`};
-
-  position: relative;
-`;
-
-const StyledImage = styled(NextImage)`
-  object-fit: contain;
-`;
-
-export interface ImageProps {}
+export type ImageProps = object;
 
 const Image: React.FC<
 	ImageProps & NextImageProps & ComponentPropsWithoutRef<"img">
-> = ({ height = 0, width = 0, ...props }) => {
+> = ({ height = 0, width = 0, className, ...props }) => {
+	const imageClassName = classNames(image, className ?? "");
+
 	if (height && width) {
-		return <StyledImage height={height} width={width} {...props} />;
+		return (
+			<NextImage
+				className={imageClassName}
+				height={height}
+				width={width}
+				{...props}
+			/>
+		);
 	}
 
 	return (
-		<StyledImageContainer height={height} width={width}>
-			<StyledImage fill sizes={`${width}`} {...props} />
-		</StyledImageContainer>
+		<div className={imageContainer} style={{ height, width }}>
+			<NextImage
+				className={imageClassName}
+				fill
+				sizes={`${width}`}
+				{...props}
+			/>
+		</div>
 	);
 };
 

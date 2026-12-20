@@ -1,23 +1,10 @@
-"use client";
+import type { ComponentPropsWithoutRef, CSSProperties } from "react";
 
-import { ComponentPropsWithoutRef } from "react";
-import styled from "styled-components";
-
+import { classNames } from "../../utils/classNames";
+import type { CssUnit } from "../types";
 import { parseCssUnit } from "../utils";
-import { type CssUnit, type TransientProps } from "../types";
 
-const StyledSpacer = styled.div<
-	TransientProps<{
-		height: string;
-		width: string;
-		display: string;
-	}>
->`
-  ${(props) => `height: ${props.$height};`}
-  ${(props) => `width: ${props.$width};`}
-  ${(props) => `display: ${props.$display};`}
-  flex-shrink: 0;
-`;
+import { spacer } from "./Spacer.css";
 
 export interface SpacerProps {
 	size?: CssUnit;
@@ -26,38 +13,53 @@ export interface SpacerProps {
 	horizontal?: boolean;
 }
 
-const Spacer: React.FC<SpacerProps & ComponentPropsWithoutRef<"div">> = ({
+const Spacer = ({
 	size,
 	horizontal,
 	height,
 	width,
+	className,
+	style,
 	...props
-}) => {
+}: SpacerProps & ComponentPropsWithoutRef<"div">) => {
 	if (!size && !height && !width) {
 		throw new Error("Must specify at least one of: size, height, width!");
 	}
 
-	const dimensions = height
-		? { $height: parseCssUnit(height), $width: "auto", $display: "block" }
-		: width
-			? {
-					$width: parseCssUnit(width),
-					$height: "auto",
-					$display: "inline-block",
-				}
-			: horizontal
-				? {
-						$width: parseCssUnit(size as CssUnit),
-						$height: "auto",
-						$display: "inline-block",
-					}
-				: {
-						$height: parseCssUnit(size as CssUnit),
-						$width: "auto",
-						$display: "block",
-					};
+	let dimensions: CSSProperties;
+	if (height) {
+		dimensions = {
+			height: parseCssUnit(height),
+			width: "auto",
+			display: "block",
+		};
+	} else if (width) {
+		dimensions = {
+			width: parseCssUnit(width),
+			height: "auto",
+			display: "inline-block",
+		};
+	} else if (horizontal) {
+		dimensions = {
+			width: parseCssUnit(size as CssUnit),
+			height: "auto",
+			display: "inline-block",
+		};
+	} else {
+		dimensions = {
+			height: parseCssUnit(size as CssUnit),
+			width: "auto",
+			display: "block",
+		};
+	}
 
-	return <StyledSpacer {...dimensions} {...props} />;
+	return (
+		<div
+			className={classNames(spacer, className ?? "")}
+			style={{ ...dimensions, ...style }}
+			{...props}
+		/>
+	);
 };
 
 export default Spacer;
