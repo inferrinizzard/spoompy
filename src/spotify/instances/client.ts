@@ -6,6 +6,7 @@ import {
 	SpotifyApi,
 	type User,
 } from "@spotify/web-api-ts-sdk";
+import type { SpotifySessionToken } from "next-auth";
 import type {
 	PlaylistRef,
 	PlaylistTracksRef,
@@ -14,12 +15,12 @@ import type {
 } from "@/types/api";
 import type { CacheResult } from "@/types/util";
 import { trimPlaylist, trimTrack } from "@/utils/normalizr/trim";
-import type { SpotifySessionToken } from "next-auth";
 import { EntityCache } from "../utils/entityCache";
 import {
 	buildPlaylistFields,
 	buildTrackItemFields,
 } from "../utils/fieldBuilder";
+import { matchesCachedPlaylistSnapshot } from "../utils/libraryCache";
 import { type RequestBatch, RequestQueue } from "../utils/requestQueue";
 import { ServerSessionAuthStrategy } from "./ServerSessionAuthStrategy";
 
@@ -126,6 +127,12 @@ export class ClientSpotifyInstance {
 		const promise = this.sdk.playlists
 			.getPlaylist(playlist.id, undefined, buildPlaylistFields(true))
 			.then((playlistObject) => {
+				if (!playlistObject) {
+					throw new Error(
+						`Spotify returned no data for playlist ${playlist.id}. Check the access token and playlist availability.`,
+					);
+				}
+
 				this.cache.set(playlist.id, playlist.snapshotId); // latest version of playlist @ playlist.id is this snapshot
 				this.cache.set(playlistObject.snapshot_id, playlistObject);
 				return playlistObject;
@@ -192,7 +199,12 @@ export class ClientSpotifyInstance {
 
 	public getPlaylistWithTracks = async (
 		playlist: PlaylistRef,
-	): Promise<SpotifyPlaylist> => {
+		cachedSnapshotId?: string,
+	): Promise<SpotifyPlaylist | null> => {
+		if (matchesCachedPlaylistSnapshot(playlist, cachedSnapshotId)) {
+			return null;
+		}
+
 		const playlistObject = await this.getPlaylist(playlist);
 
 		if (playlistObject.tracks.total <= 100) {

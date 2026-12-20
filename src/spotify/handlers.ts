@@ -25,12 +25,25 @@ export const handleRateLimitedError = async (
 			throw new Error(
 				`Bad OAuth request (wrong consumer key, bad nonce, expired timestamp...). Unfortunately, re-authenticating the user won't help here. Body: ${await res.text()}`,
 			);
-		case 429:
-			const retryAfter = Number.parseInt(res.headers.get("Retry-After") ?? "0");
+		case 429: {
+			const retryAfterHeader = res.headers.get("Retry-After");
+			const retryAfterSeconds =
+				retryAfterHeader === null || retryAfterHeader.trim() === ""
+					? Number.NaN
+					: Number(retryAfterHeader);
+			const retryAfterDate = retryAfterHeader
+				? Date.parse(retryAfterHeader)
+				: Number.NaN;
+			const retryAfter = Number.isFinite(retryAfterSeconds)
+				? Math.max(0, retryAfterSeconds)
+				: Number.isFinite(retryAfterDate)
+					? Math.max(0, (retryAfterDate - Date.now()) / 1000)
+					: 1;
 			throw new RateLimitedError(
 				"The app has exceeded its rate limits.",
 				retryAfter,
 			);
+		}
 		default:
 			if (!res.status.toString().startsWith("20")) {
 				throw new Error(
