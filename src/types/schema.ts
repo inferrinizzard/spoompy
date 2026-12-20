@@ -1,11 +1,11 @@
-import {
-	type SpotifyAlbum,
-	type SpotifyArtist,
-	type SpotifyPlaylist,
-	type SpotifyTrack,
+import type {
+	SpotifyAlbum,
+	SpotifyArtist,
+	SpotifyPlaylist,
+	SpotifyTrack,
 } from "./api";
-import { type IdsOf } from "./entities";
-import { type SpliceObject } from "./util";
+import type { IdsOf } from "./entities";
+import type { SpliceObject } from "./util";
 
 export interface NormalizedPlaylists<
 	Playlists extends SpotifyPlaylist[] = SpotifyPlaylist[],

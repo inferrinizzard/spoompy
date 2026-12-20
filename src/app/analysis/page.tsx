@@ -1,23 +1,25 @@
 "use client";
 
-import { redirect } from "next/navigation";
-import { RedirectType } from "next/dist/client/components/redirect";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
-import { useAppSelector } from "@/redux/client";
-import { selectAuthStatus } from "@/redux/slices/userSlice";
 import Navbar from "@/components/Navbar";
 import ReturnButton from "@/components/ReturnButton";
+import { useAppSelector } from "@/redux/client";
+import { selectAuthStatus } from "@/redux/slices/userSlice";
 
 import AnalysisMain from "./main";
 
 const Analysis: React.FC = () => {
+	const router = useRouter();
 	const isAuthed = useAppSelector(selectAuthStatus);
-	const isServer = typeof window === "undefined";
 
-	if (!isServer && !isAuthed) {
-		console.info("[Nav] Redirecting from Analysis back to Home");
-		redirect("/", RedirectType.replace);
-	}
+	useEffect(() => {
+		if (!isAuthed) {
+			console.info("[Nav] Redirecting from Analysis back to Home");
+			router.replace("/");
+		}
+	}, [isAuthed, router]);
 
 	return (
 		<main>

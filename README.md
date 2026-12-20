@@ -18,6 +18,27 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
+## Spotify archive CLI
+
+The archive CLI can organise archived playlist JSON files using the local Spotify folder hierarchy:
+
+```bash
+yarn archive organise <spotify-user-id>
+```
+
+The `all` command performs this organisation after archiving playlists and saved tracks:
+
+```bash
+yarn archive all <spotify-user-id>
+```
+
+This requires Python 3 and the Spotify desktop app's local folder cache. If Python is not available as `python` on Windows or `python3` on macOS/Linux, set the `PYTHON` environment variable to its executable. The folder reader may also require `python-snappy` when the cache is compressed.
+Initialize the [spotify-folders](https://github.com/mikez/spotify-folders) submodule after cloning this repository:
+
+```bash
+git submodule update --init --recursive
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

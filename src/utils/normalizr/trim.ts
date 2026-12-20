@@ -1,16 +1,16 @@
-import {
-	type Playlist,
-	type PlaylistedTrack,
-	type SimplifiedAlbum,
-	type SimplifiedArtist,
-	type Track,
+import type {
+	Playlist,
+	PlaylistedTrack,
+	SimplifiedAlbum,
+	SimplifiedArtist,
+	Track,
 } from "@spotify/web-api-ts-sdk";
 
-import {
-	type SpotifyAlbum,
-	type SpotifyArtist,
-	type SpotifyPlaylist,
-	type SpotifyTrack,
+import type {
+	SpotifyAlbum,
+	SpotifyArtist,
+	SpotifyPlaylist,
+	SpotifyTrack,
 } from "@/types/api";
 
 export const trimArtist = (artist: SimplifiedArtist): SpotifyArtist => ({
@@ -25,7 +25,7 @@ export const trimAlbum = (album: SimplifiedAlbum): SpotifyAlbum => ({
 	// type: album.type,
 	id: album.id,
 	// uri: artist.uri
-	image: album.images[0].url,
+	image: album.images?.[0]?.url ?? "",
 });
 
 export const trimTrack = (item: PlaylistedTrack): SpotifyTrack => {

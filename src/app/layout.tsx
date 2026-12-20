@@ -1,9 +1,10 @@
 import { Inter } from "next/font/google";
 
-import store from "@/redux/store";
-import DataLoader from "@/redux/components/DataLoader";
+import { AuthProvider } from "@/components/AuthProvider";
 import ReduxProvider from "@/redux/components/Provider";
-import StyledComponentsProvider from "@/styles/components/Provider";
+import store from "@/redux/store";
+import { themeClass } from "@/styles/theme.css";
+import { classNames } from "@/utils/classNames";
 
 import "./globals.css";
 
@@ -21,10 +22,10 @@ export const RootLayout = ({
 }) => {
 	return (
 		<html lang="en">
-			<body className={inter.className}>
-				<ReduxProvider state={store.getState()}>
-					<StyledComponentsProvider>{children}</StyledComponentsProvider>
-				</ReduxProvider>
+			<body className={classNames(inter.className, themeClass)}>
+				<AuthProvider>
+					<ReduxProvider state={store.getState()}>{children}</ReduxProvider>
+				</AuthProvider>
 			</body>
 		</html>
 	);

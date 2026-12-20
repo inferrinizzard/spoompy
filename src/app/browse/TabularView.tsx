@@ -13,19 +13,20 @@ import {
 	selectArtists,
 	selectTracks,
 } from "@/redux/slices/playlistSlice";
-import { type PlaylistTrackEntityWithNormalizedArtistsAndAlbums } from "@/types/schema";
+import type { PlaylistTrackEntityWithNormalizedArtistsAndAlbums } from "@/types/schema";
+import { tableSort } from "@/utils/sort";
 
 import Filter from "./components/Filter";
+import PlaylistTable from "./components/PlaylistTable";
 import Search from "./components/Search";
 import Stepper from "./components/Stepper";
-import PlaylistTable from "./components/PlaylistTable";
 
 export interface PlaylistTrackEntityWithPlaylist
 	extends PlaylistTrackEntityWithNormalizedArtistsAndAlbums {
 	playlist: string;
 }
 
-export interface TabularViewProps {}
+export type TabularViewProps = {};
 
 export const TabularView = () => {
 	const tracks = useAppSelector(selectTracks);
@@ -45,7 +46,7 @@ export const TabularView = () => {
 						track.name,
 						...track.artists.map((id) => artists[id].name),
 						albums[track.album].name,
-					].some((key) => key.toLowerCase().includes(search));
+					].some((key) => key.toLowerCase().includes(search.toLowerCase()));
 
 					const matchingPlaylists = Object.entries(track.playlists).filter(
 						([id]) => (playlistFilter ? id === playlistFilter : true),
@@ -65,15 +66,29 @@ export const TabularView = () => {
 
 					return list;
 				}, [] as PlaylistTrackEntityWithPlaylist[])
-				.sort(
-					!sort
-						? undefined
-						: (a, b) =>
-								(a[sort.column as keyof typeof a]! >
-								b[sort.column as keyof typeof b]!
-									? 1
-									: -1) * (sort.asc ? 1 : -1),
-				),
+				.sort((a, b) => {
+					if (sort?.column === "name") {
+						return tableSort(a.name, b.name, sort.asc);
+					}
+					if (sort?.column === "artists") {
+						return tableSort(
+							a.artists.map((id) => artists[id].name).join(", "),
+							b.artists.map((id) => artists[id].name).join(", "),
+							sort.asc,
+						);
+					}
+					if (sort?.column === "album") {
+						return tableSort(
+							albums[a.album].name,
+							albums[b.album].name,
+							sort.asc,
+						);
+					}
+					if (sort?.column === "time") {
+						return tableSort(a.added_at, b.added_at, sort.asc);
+					}
+					return 0;
+				}),
 		[albums, artists, tracks, playlistFilter, search, sort],
 	);
 

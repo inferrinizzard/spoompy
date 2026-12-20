@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import dayjs from "dayjs";
+import { useState } from "react";
 
 import { useAppDispatch } from "@/redux/client";
 import {
@@ -10,12 +10,12 @@ import {
 	setStartDate,
 	setTimeStep,
 } from "@/redux/slices/analysisSlice";
-import { type DateRange, type TimeStep } from "@/types/common";
 import { Button } from "@/styles/primitives";
+import type { DateRange, TimeStep } from "@/types/common";
 
-export interface TimeControlsProps {}
+export type TimeControlsProps = {};
 
-export const TimeControls: React.FC<TimeControlsProps> = ({}) => {
+export const TimeControls: React.FC<TimeControlsProps> = () => {
 	const dispatch = useAppDispatch();
 
 	const [selected, setSelected] = useState<number | undefined>(undefined);
@@ -84,8 +84,8 @@ export const TimeControls: React.FC<TimeControlsProps> = ({}) => {
 			<div style={{ display: "flex" }}>
 				{timeRanges.map(({ label, range, timeStep, onClick }, i) => (
 					<Button
-						disabled={selected == i}
-						key={`time-range-${i}`}
+						disabled={selected === i}
+						key={`time-range-${label}`}
 						onClick={() => (range ? setRange(range, timeStep, i) : onClick?.())}
 					>
 						{label}

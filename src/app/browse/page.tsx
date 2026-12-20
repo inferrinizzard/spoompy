@@ -1,12 +1,12 @@
 "use client";
 
-import { redirect } from "next/navigation";
-import { RedirectType } from "next/dist/client/components/redirect";
+import { RedirectType, redirect } from "next/navigation";
+import { Suspense } from "react";
 
-import { useAppSelector } from "@/redux/client";
-import { selectAuthStatus } from "@/redux/slices/userSlice";
 import Navbar from "@/components/Navbar";
 import ReturnButton from "@/components/ReturnButton";
+import { useAppSelector } from "@/redux/client";
+import { selectAuthStatus } from "@/redux/slices/userSlice";
 
 import BrowseMain from "./main";
 
@@ -22,7 +22,9 @@ const Browse: React.FC = () => {
 	return (
 		<main>
 			<Navbar />
-			<BrowseMain />
+			<Suspense fallback={null}>
+				<BrowseMain />
+			</Suspense>
 			<ReturnButton />
 		</main>
 	);

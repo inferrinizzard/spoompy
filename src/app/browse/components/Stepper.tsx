@@ -38,9 +38,10 @@ const Stepper: React.FC<StepperProps> = ({ totalLength }) => {
 			<span>
 				<Button onClick={() => dispatch(setSliceIndex(0))}>{"Reset"}</Button>
 			</span>
-			<span>{`${slice.index * slice.size + 1} - ${
-				(slice.index + 1) * slice.size
-			} of ${totalLength}`}</span>
+			<span>{`${slice.index * slice.size + 1} - ${Math.min(
+				(slice.index + 1) * slice.size,
+				totalLength,
+			)} of ${totalLength}`}</span>
 		</>
 	);
 };

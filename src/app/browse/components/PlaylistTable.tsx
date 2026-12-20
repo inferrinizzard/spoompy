@@ -1,22 +1,27 @@
 "use client";
 
-import { useState } from "react";
-import styled from "styled-components";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAppDispatch, useAppSelector } from "@/redux/client";
-import { selectSlice, selectSort, setSort } from "@/redux/slices/browseSlice";
+import {
+	selectSearch,
+	selectSlice,
+	selectSort,
+	setSort,
+} from "@/redux/slices/browseSlice";
 import {
 	selectAlbums,
 	selectArtists,
 	selectPlaylists,
 } from "@/redux/slices/playlistSlice";
 import { formatDate } from "@/utils/dateFormat";
+import type { PlaylistTrackEntityWithPlaylist } from "../TabularView";
+import { tableCell } from "./PlaylistTable.css";
 
-import { type PlaylistTrackEntityWithPlaylist } from "../TabularView";
+const searchHighlightName = "playlist-search-match";
 
-const TableCell = styled.td`
-  padding: 0.5rem 1rem;
-`;
+const escapeRegExp = (value: string) =>
+	value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export interface PlaylistTableProps {
 	tracks: PlaylistTrackEntityWithPlaylist[];
@@ -31,11 +36,13 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 
 	const sort = useAppSelector(selectSort);
 	const slice = useAppSelector(selectSlice);
+	const search = useAppSelector(selectSearch);
 
 	const [flags, setFlags] = useState({
 		showId: false,
 		showUserId: false,
 	});
+	const tableRef = useRef<HTMLTableElement>(null);
 
 	const handleSort = (column: string) => {
 		const nextSort = () => {
@@ -54,13 +61,55 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 	const getSortIcon = (column: string) =>
 		sort?.column === column ? (sort.asc ? "▲" : "▼") : "";
 
-	const playlistSlice = tracks.slice(
-		slice.index * slice.size,
-		(slice.index + 1) * slice.size,
+	const playlistSlice = useMemo(
+		() =>
+			tracks.slice(slice.index * slice.size, (slice.index + 1) * slice.size),
+		[tracks, slice.index, slice.size],
 	);
 
+	useEffect(() => {
+		const highlightRegistry = CSS.highlights;
+		if (!highlightRegistry) {
+			return;
+		}
+
+		const tableBody = tableRef.current?.tBodies.item(0);
+		if (!tableBody || !search || !playlistSlice.length) {
+			highlightRegistry.delete(searchHighlightName);
+			return;
+		}
+
+		const pattern = new RegExp(escapeRegExp(search), "gi");
+		const ranges: Range[] = [];
+		const walker = document.createTreeWalker(tableBody, NodeFilter.SHOW_TEXT);
+
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const text = node.textContent ?? "";
+			pattern.lastIndex = 0;
+
+			let match = pattern.exec(text);
+			while (match) {
+				const range = document.createRange();
+				range.setStart(node, match.index);
+				range.setEnd(node, match.index + match[0].length);
+				ranges.push(range);
+				match = pattern.exec(text);
+			}
+		}
+
+		if (ranges.length) {
+			highlightRegistry.set(searchHighlightName, new Highlight(...ranges));
+		} else {
+			highlightRegistry.delete(searchHighlightName);
+		}
+
+		return () => {
+			highlightRegistry.delete(searchHighlightName);
+		};
+	}, [search, playlistSlice]);
+
 	return (
-		<table style={{ width: "100%" }}>
+		<table ref={tableRef} style={{ width: "100%" }}>
 			<thead>
 				<tr>
 					<th>{"Playlist"}</th>
@@ -83,17 +132,19 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 			<tbody>
 				{playlistSlice.map((track) => (
 					<tr key={track.playlist + track.id}>
-						<TableCell>{playlists[track.playlist].name}</TableCell>
-						<TableCell>{track.name}</TableCell>
-						<TableCell>
+						<td className={tableCell}>{playlists[track.playlist].name}</td>
+						<td className={tableCell}>{track.name}</td>
+						<td className={tableCell}>
 							{track.artists.map((id) => artists[id].name).join(", ")}
-						</TableCell>
-						<TableCell>{albums[track.album].name}</TableCell>
-						<TableCell style={{ whiteSpace: "nowrap" }}>
+						</td>
+						<td className={tableCell}>{albums[track.album].name}</td>
+						<td className={tableCell} style={{ whiteSpace: "nowrap" }}>
 							{formatDate(new Date(track.added_at), "day")}
-						</TableCell>
-						{flags.showId && <TableCell>{track.id}</TableCell>}
-						{flags.showUserId && <TableCell>{track.added_by}</TableCell>}
+						</td>
+						{flags.showId && <td className={tableCell}>{track.id}</td>}
+						{flags.showUserId && (
+							<td className={tableCell}>{track.added_by}</td>
+						)}
 					</tr>
 				))}
 			</tbody>

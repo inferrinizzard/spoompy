@@ -1,67 +1,97 @@
 "use client";
 
+import { signOut, useSession } from "next-auth/react";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
-
 import { useAppDispatch } from "@/redux/client";
 import {
 	selectAuthStatus,
 	selectUserDetails,
 	setAuthStatus,
+	setUserDetails,
+	setUserPlaylists,
 } from "@/redux/slices/userSlice";
-import {
-	useGetUserDetails,
-	useGetUserPlaylists,
-} from "@/redux/actions/client/user";
-import { SPOTIFY_AUTH_COOKIE } from "@/spotify";
-import { syncCookies } from "@/actions/cookies/sync";
-import { getBrowserCookieString } from "@/actions/cookies/clientCookies";
+import { clientSpotifyLogout, getClientSpotify } from "@/spotify";
 
 import LoginButton from "./LoginButton";
 import LogoutButton from "./LogoutButton";
 
-export interface AuthMainProps {
-	serverCookie: string | null;
-}
-
-export const AuthMain: React.FC<AuthMainProps> = ({ serverCookie }) => {
+export const AuthMain: React.FC = () => {
+	const { data: session, status } = useSession();
 	const dispatch = useAppDispatch();
 
 	const isAuthed = useSelector(selectAuthStatus);
 	const userDetails = useSelector(selectUserDetails);
-
-	const getUserDetails = useGetUserDetails();
-	const getUserPlaylists = useGetUserPlaylists();
+	const accessToken = session?.spotifyAccessToken;
 
 	useEffect(() => {
-		// sync browser and server cookies
-		// then set isAuthed and fetch userDetails if browser cookie was loaded with server
-		// TODO: use suspense boundary
-		const effect = async () => {
-			await syncCookies();
+		if (status === "loading") {
+			return;
+		}
 
-			if (!getBrowserCookieString(SPOTIFY_AUTH_COOKIE)) {
-				return;
+		if (session?.error) {
+			console.error("Spotify authentication failed:", session.error);
+			clientSpotifyLogout();
+			dispatch(setAuthStatus(false));
+			dispatch(setUserDetails(undefined));
+			dispatch(setUserPlaylists([]));
+			void signOut({ redirect: false });
+			return;
+		}
+
+		if (!accessToken) {
+			clientSpotifyLogout();
+			dispatch(setAuthStatus(false));
+			dispatch(setUserDetails(undefined));
+			dispatch(setUserPlaylists([]));
+			return;
+		}
+
+		getClientSpotify().setAccessToken(accessToken);
+		dispatch(setAuthStatus(true));
+	}, [accessToken, dispatch, session?.error, status]);
+
+	useEffect(() => {
+		if (
+			status !== "authenticated" ||
+			!accessToken ||
+			!isAuthed ||
+			userDetails
+		) {
+			return;
+		}
+
+		let cancelled = false;
+		const loadUserData = async () => {
+			try {
+				const spotify = getClientSpotify();
+				const user = await spotify.getUserDetails();
+				const playlists = await spotify.getUserPlaylists(user.id);
+				if (cancelled) {
+					return;
+				}
+
+				dispatch(setUserDetails(user));
+				dispatch(setUserPlaylists(playlists));
+			} catch (error) {
+				console.error("Failed to load Spotify user data:", error);
 			}
-
-			if (!isAuthed) {
-				dispatch(setAuthStatus(true));
-			}
-
-			if (userDetails) {
-				return;
-			}
-
-			getUserDetails?.().then(getUserPlaylists);
 		};
-		effect();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [serverCookie, isAuthed]);
+
+		void loadUserData();
+		return () => {
+			cancelled = true;
+		};
+	}, [accessToken, dispatch, isAuthed, status, userDetails]);
 
 	return (
 		<>
-			{!isAuthed && <LoginButton />}
-			{isAuthed && <LogoutButton />}
+			{status !== "loading" && !accessToken && !session?.error && (
+				<LoginButton />
+			)}
+			{status === "authenticated" && accessToken && isAuthed && (
+				<LogoutButton />
+			)}
 		</>
 	);
 };

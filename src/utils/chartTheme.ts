@@ -1,6 +1,6 @@
-import { type Theme } from "@nivo/core";
+import type { PartialTheme } from "@nivo/theming";
 
-export const chartTheme: Theme = {
+export const chartTheme: PartialTheme = {
 	background: "black",
-	textColor: "white",
+	text: { color: "white" },
 };

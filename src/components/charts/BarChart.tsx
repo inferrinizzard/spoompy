@@ -1,6 +1,7 @@
 import { ResponsiveBar } from "@nivo/bar";
 
-import store from "@/redux/store";
+import { useAppSelector } from "@/redux/client";
+import { selectPlaylists } from "@/redux/slices/playlistSlice";
 import { chartTheme } from "@/utils/chartTheme";
 
 import Block from "../Block";
@@ -12,7 +13,7 @@ export interface BarChartProps {
 }
 
 export const BarChart: React.FC<BarChartProps> = ({ data }) => {
-	const playlists = store.getState().playlist.playlists;
+	const playlists = useAppSelector(selectPlaylists);
 
 	const chartData = Object.entries(data).map(([id, tracks]) => ({
 		id,

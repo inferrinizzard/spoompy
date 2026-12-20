@@ -1,4 +1,4 @@
-import { type Image } from "@spotify/web-api-ts-sdk";
+import type { Image } from "@spotify/web-api-ts-sdk";
 
 export interface SpotifyPlaylist extends PlaylistRef {
 	collaborative: boolean;

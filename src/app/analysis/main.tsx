@@ -2,23 +2,23 @@
 
 import { useMemo } from "react";
 
+import BarChart from "@/components/charts/BarChart";
+import LineChart from "@/components/charts/LineChart";
+import Count from "@/components/data/Count";
+import TextBlock from "@/components/data/TextBlock";
 import { useAppSelector } from "@/redux/client";
-import { selectPlaylists, selectTracks } from "@/redux/slices/playlistSlice";
 import {
 	selectEndDate,
 	selectStartDate,
 	selectTimeStep,
 } from "@/redux/slices/analysisSlice";
-import BarChart from "@/components/charts/BarChart";
-import LineChart from "@/components/charts/LineChart";
-import Count from "@/components/data/Count";
-import TextBlock from "@/components/data/TextBlock";
+import { selectPlaylists, selectTracks } from "@/redux/slices/playlistSlice";
 
 import TimeControls from "./components/TimeControls";
-import { useRollingSumOfPlaylists } from "./util";
 import styles from "./main.module.css";
+import { useRollingSumOfPlaylists } from "./util";
 
-export interface AnalysisProps {}
+export type AnalysisProps = {};
 
 export const AnalysisMain: React.FC<AnalysisProps> = () => {
 	const playlists = useAppSelector(selectPlaylists);
@@ -71,11 +71,11 @@ export const AnalysisMain: React.FC<AnalysisProps> = () => {
 				/>
 				<TextBlock caption="Biggest Growing Playlist" text="Test" />
 				<BarChart
-					data={Object.values(playlistsSlice).reduce(
-						(acc, playlist) => ({
-							...acc,
-							[playlist.id]: playlist.tracks.length,
-						}),
+					data={Object.values(playlistsSlice).reduce<Record<string, number>>(
+						(acc, playlist) => {
+							acc[playlist.id] = playlist.tracks.length;
+							return acc;
+						},
 						{},
 					)}
 				/>

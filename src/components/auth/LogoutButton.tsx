@@ -1,20 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-
-import { SPOTIFY_AUTH_COOKIE, clientSpotifyLogout } from "@/spotify";
-import { logOut } from "@/redux/actions/server/user";
-import { deleteBrowserCookie } from "@/actions/cookies/clientCookies";
-import { deleteServerCookie } from "@/actions/cookies/serverCookies";
+import { signOut } from "next-auth/react";
 import { useAppDispatch } from "@/redux/client";
 import {
 	setAuthStatus,
 	setUserDetails,
 	setUserPlaylists,
 } from "@/redux/slices/userSlice";
+import { clientSpotifyLogout } from "@/spotify";
 import { Button, Text } from "@/styles/primitives";
 
-export interface LogoutButtonProps {}
+export type LogoutButtonProps = {};
 
 export const LogoutButton: React.FC<LogoutButtonProps> = () => {
 	const router = useRouter();
@@ -22,14 +19,12 @@ export const LogoutButton: React.FC<LogoutButtonProps> = () => {
 
 	return (
 		<Button
-			onClick={() => {
+			onClick={async () => {
 				clientSpotifyLogout();
 				dispatch(setAuthStatus(false));
 				dispatch(setUserDetails(undefined));
 				dispatch(setUserPlaylists([]));
-				logOut();
-				deleteBrowserCookie(SPOTIFY_AUTH_COOKIE);
-				deleteServerCookie(SPOTIFY_AUTH_COOKIE);
+				await signOut({ redirect: false });
 
 				router.replace("/");
 			}}

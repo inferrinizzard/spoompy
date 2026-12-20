@@ -1,0 +1,23 @@
+{
+	"name": "@spotify-vis/lib",
+	"version": "0.0.1",
+	"private": true,
+	"bin": {
+		"spotify-archiver": "./bin/archive.ts"
+	},
+	"scripts": {
+		"archive": "tsx ./bin/archive.ts"
+	},
+	"dependencies": {
+		"commander": "^15.1.0",
+		"dotenv": "^18.0.10",
+		"open": "^11.0.4",
+		"spotify-web-api-node": "^5.0.2"
+	},
+	"devDependencies": {
+		"@types/node": "20.1.0",
+		"@types/spotify-api": "^0.0.19",
+		"@types/spotify-web-api-node": "^5.0.11",
+		"tsx": "^3.12.10"
+	}
+}
