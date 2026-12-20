@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAppDispatch, useAppSelector } from "@/redux/client";
-import { selectSlice, selectSort, setSort } from "@/redux/slices/browseSlice";
+import {
+	selectSearch,
+	selectSlice,
+	selectSort,
+	setSort,
+} from "@/redux/slices/browseSlice";
 import {
 	selectAlbums,
 	selectArtists,
@@ -13,6 +18,11 @@ import { formatDate } from "@/utils/dateFormat";
 import { tableSort } from "@/utils/sort";
 import type { PlaylistTrackEntityWithPlaylist } from "../TabularView";
 import { tableCell } from "./PlaylistTable.css";
+
+const searchHighlightName = "playlist-search-match";
+
+const escapeRegExp = (value: string) =>
+	value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export interface PlaylistTableProps {
 	tracks: PlaylistTrackEntityWithPlaylist[];
@@ -27,11 +37,13 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 
 	const sort = useAppSelector(selectSort);
 	const slice = useAppSelector(selectSlice);
+	const search = useAppSelector(selectSearch);
 
 	const [flags, setFlags] = useState({
 		showId: false,
 		showUserId: false,
 	});
+	const tableRef = useRef<HTMLTableElement>(null);
 
 	const handleSort = (column: string) => {
 		const nextSort = () => {
@@ -72,8 +84,45 @@ const PlaylistTable: React.FC<PlaylistTableProps> = ({ tracks }) => {
 			return 0;
 		});
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: allow rerun for rerender based on playlist slice mutations
+	useEffect(() => {
+		const tableBody = tableRef.current?.tBodies.item(0);
+		if (!tableBody || !search) {
+			CSS.highlights.delete(searchHighlightName);
+			return;
+		}
+
+		const pattern = new RegExp(escapeRegExp(search), "gi");
+		const ranges: Range[] = [];
+		const walker = document.createTreeWalker(tableBody, NodeFilter.SHOW_TEXT);
+
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const text = node.textContent ?? "";
+			pattern.lastIndex = 0;
+
+			let match = pattern.exec(text);
+			while (match) {
+				const range = document.createRange();
+				range.setStart(node, match.index);
+				range.setEnd(node, match.index + match[0].length);
+				ranges.push(range);
+				match = pattern.exec(text);
+			}
+		}
+
+		if (ranges.length) {
+			CSS.highlights.set(searchHighlightName, new Highlight(...ranges));
+		} else {
+			CSS.highlights.delete(searchHighlightName);
+		}
+
+		return () => {
+			CSS.highlights.delete(searchHighlightName);
+		};
+	}, [search, tracks, slice.index, slice.size, sort, artists, albums]);
+
 	return (
-		<table style={{ width: "100%" }}>
+		<table ref={tableRef} style={{ width: "100%" }}>
 			<thead>
 				<tr>
 					<th>{"Playlist"}</th>

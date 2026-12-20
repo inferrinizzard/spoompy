@@ -45,7 +45,7 @@ export const TabularView = () => {
 						track.name,
 						...track.artists.map((id) => artists[id].name),
 						albums[track.album].name,
-					].some((key) => key.toLowerCase().includes(search));
+					].some((key) => key.toLowerCase().includes(search.toLowerCase()));
 
 					const matchingPlaylists = Object.entries(track.playlists).filter(
 						([id]) => (playlistFilter ? id === playlistFilter : true),
