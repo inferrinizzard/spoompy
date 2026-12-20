@@ -1,16 +1,32 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
+import { useUrlParams } from "@/hooks/useUrlParams";
 import { Button } from "@/styles/primitives";
+
 import PlaylistView from "./PlaylistView";
 import TabularView from "./TabularView";
 
-export interface BrowseProps {}
+export type BrowseProps = {};
+
+type BrowseView = "tabular" | "playlist";
 
 const BrowseMain: React.FC<BrowseProps> = () => {
-	const [view, setView] = useState<"tabular" | "playlist">("tabular");
+	const [urlParams, updateUrlParams] = useUrlParams();
+
+	const [view, _setView] = useState<BrowseView>(
+		(urlParams.get("view") as BrowseView) ?? "tabular",
+	);
+
+	const setView = useCallback(
+		(newView: BrowseView) => {
+			_setView(newView);
+			updateUrlParams("view", newView);
+		},
+		[updateUrlParams],
+	);
 
 	return (
 		<>
