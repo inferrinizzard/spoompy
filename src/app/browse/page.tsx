@@ -1,6 +1,7 @@
 "use client";
 
 import { RedirectType, redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import Navbar from "@/components/Navbar";
 import ReturnButton from "@/components/ReturnButton";
@@ -21,7 +22,9 @@ const Browse: React.FC = () => {
 	return (
 		<main>
 			<Navbar />
-			<BrowseMain />
+			<Suspense fallback={null}>
+				<BrowseMain />
+			</Suspense>
 			<ReturnButton />
 		</main>
 	);
