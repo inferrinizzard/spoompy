@@ -8,9 +8,8 @@ import {
 	writeLibraryCache,
 } from "@/spotify/utils/libraryCache";
 import type { PlaylistRef } from "@/types/api";
-import { mergeEntities } from "@/utils/mergeEntities";
 import { normalizePlaylists } from "@/utils/normalizr/normalize";
-import { updateEntities } from "../../slices/playlistSlice";
+import { replaceEntities, updateEntities } from "../../slices/playlistSlice";
 import store from "../../store";
 
 const syncs = new Map<string, Promise<void>>();
@@ -27,7 +26,8 @@ const syncLibrary = async (
 	playlists: PlaylistRef[],
 ): Promise<void> => {
 	const cache = readLibraryCache(userId);
-	store.dispatch(updateEntities(structuredClone(cache.entities)));
+	store.dispatch(replaceEntities(cache.entities));
+	cache.entities = store.getState().playlist;
 
 	cache.queue = getQueuedPlaylistRefs(playlists, cache.queue, cache.hashes);
 	if (cache.queue.length === 0) {
@@ -66,11 +66,8 @@ const syncLibrary = async (
 
 			const normalized = normalizePlaylists([playlist]);
 
-			cache.entities = mergeEntities(
-				cache.entities,
-				structuredClone(normalized.entities),
-			);
 			store.dispatch(updateEntities(normalized.entities));
+			cache.entities = store.getState().playlist;
 			cache.hashes[playlist.id] = playlist.snapshotId;
 			cache.queue.shift();
 			completedPlaylistCount++;

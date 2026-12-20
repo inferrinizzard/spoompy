@@ -1,11 +1,10 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-import { type PayloadAction, createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-import { type PlaylistEntities, type TrackEntities } from "@/types/schema";
+import type { PlaylistEntities, TrackEntities } from "@/types/schema";
 import { mergeEntities, mergeWithTracks } from "@/utils/mergeEntities";
-
-import { type AppState } from "../store";
 import { preloadState } from "../actions/client/preloadState";
+import type { AppState } from "../store";
 
 export type PlaylistState = PlaylistEntities;
 
@@ -20,6 +19,8 @@ export const playlistSlice = createSlice({
 	name: "playlist",
 	initialState,
 	reducers: {
+		replaceEntities: (_, action: PayloadAction<PlaylistEntities>) =>
+			action.payload,
 		updateEntities: (state, action: PayloadAction<PlaylistEntities>) => {
 			mergeEntities(state, action.payload);
 		},
@@ -37,7 +38,7 @@ export const playlistSlice = createSlice({
 	},
 });
 
-export const { updateEntities, updateWithPlaylistTracks } =
+export const { replaceEntities, updateEntities, updateWithPlaylistTracks } =
 	playlistSlice.actions;
 
 export const selectTracks = (state: AppState) => state.playlist.tracks;
