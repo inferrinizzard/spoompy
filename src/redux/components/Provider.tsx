@@ -30,7 +30,9 @@ const PlaylistCacheHydrator: React.FC = () => {
 		}
 
 		hydratedUserId.current = userId;
-		dispatch(replaceEntities(readLibraryCache(userId).entities));
+		void readLibraryCache(userId).then(({ entities }) =>
+			dispatch(replaceEntities(entities)),
+		);
 	}, [dispatch, userId]);
 
 	return null;

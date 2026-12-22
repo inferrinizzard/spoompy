@@ -55,9 +55,11 @@ const isLibraryCache = (
 	);
 };
 
-export const readLibraryCache = (userId: string): LibraryCache => {
+export const readLibraryCache = async (
+	userId: string,
+): Promise<LibraryCache> => {
 	try {
-		const cached = cache.get<unknown>(getCacheKey(userId));
+		const cached = await cache.getEntity<unknown>(getCacheKey(userId));
 		if (!cached) {
 			return createLibraryCache();
 		}
@@ -78,14 +80,18 @@ export const readLibraryCache = (userId: string): LibraryCache => {
 	return createLibraryCache();
 };
 
-export const writeLibraryCache = (
+export const writeLibraryCache = async (
 	userId: string,
 	libraryCache: LibraryCache,
-): void => {
-	cache.set(getCacheKey(userId), {
+): Promise<void> => {
+	await cache.setEntity(getCacheKey(userId), {
 		...libraryCache,
 		version: CACHE_VERSION,
 	});
+};
+
+export const clearLibraryCache = async (): Promise<void> => {
+	await cache.clear();
 };
 
 export const getQueuedPlaylistRefs = (

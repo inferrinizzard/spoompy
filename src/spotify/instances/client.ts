@@ -1,6 +1,5 @@
 import {
 	ConsoleLoggingErrorHandler,
-	LocalStorageCachingStrategy,
 	type Playlist,
 	type SdkOptions,
 	SpotifyApi,
@@ -42,7 +41,7 @@ export class ClientSpotifyInstance {
 
 		this.sdkConfig = {
 			...apiConfig,
-			cachingStrategy: new LocalStorageCachingStrategy(),
+			cachingStrategy: this.cache,
 		};
 		this.authStrategy = new ServerSessionAuthStrategy();
 		this.sdk = new SpotifyApi(this.authStrategy, this.sdkConfig);
@@ -91,7 +90,7 @@ export class ClientSpotifyInstance {
 	};
 
 	public getPlaylist = async (playlist: PlaylistRef): Promise<Playlist> => {
-		const cacheResult = this._getPlaylist(playlist);
+		const cacheResult = await this._getPlaylist(playlist);
 
 		if (cacheResult.cache) {
 			return cacheResult.data;
@@ -100,18 +99,20 @@ export class ClientSpotifyInstance {
 		return await cacheResult.promise;
 	};
 
-	private readonly _getPlaylist = (
+	private readonly _getPlaylist = async (
 		playlist: PlaylistRef,
-	): CacheResult<Playlist> => {
+	): Promise<CacheResult<Playlist>> => {
 		try {
-			const cacheSnapshot = this.cache.get<string>(playlist.id);
+			const cacheSnapshot = await this.cache.getEntity<string>(playlist.id);
 
 			// remove old cached playlistObj @ old snapshot if current playlist is no longer this snapshot
 			if (cacheSnapshot && cacheSnapshot !== playlist.snapshotId) {
-				this.cache.remove(cacheSnapshot);
+				await this.cache.remove(cacheSnapshot);
 			}
 
-			const cachePlaylist = this.cache.get<Playlist>(playlist.snapshotId);
+			const cachePlaylist = await this.cache.getEntity<Playlist>(
+				playlist.snapshotId,
+			);
 			if (cachePlaylist) {
 				return { cache: true, data: cachePlaylist };
 			}
@@ -126,15 +127,15 @@ export class ClientSpotifyInstance {
 
 		const promise = this.sdk.playlists
 			.getPlaylist(playlist.id, undefined, buildPlaylistFields(true))
-			.then((playlistObject) => {
+			.then(async (playlistObject) => {
 				if (!playlistObject) {
 					throw new Error(
 						`Spotify returned no data for playlist ${playlist.id}. Check the access token and playlist availability.`,
 					);
 				}
 
-				this.cache.set(playlist.id, playlist.snapshotId); // latest version of playlist @ playlist.id is this snapshot
-				this.cache.set(playlistObject.snapshot_id, playlistObject);
+				await this.cache.setEntity(playlist.id, playlist.snapshotId); // latest version of playlist @ playlist.id is this snapshot
+				await this.cache.setEntity(playlistObject.snapshot_id, playlistObject);
 				return playlistObject;
 			});
 
@@ -148,7 +149,7 @@ export class ClientSpotifyInstance {
 		const cachedPlaylists: SpotifyPlaylist[] = [];
 
 		for (const playlist of playlists) {
-			const playlistCacheResult = this._getPlaylist(playlist);
+			const playlistCacheResult = await this._getPlaylist(playlist);
 
 			if (playlistCacheResult.cache) {
 				cachedPlaylists.push(trimPlaylist(playlistCacheResult.data));

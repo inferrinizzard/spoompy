@@ -25,18 +25,18 @@ const syncLibrary = async (
 	userId: string,
 	playlists: PlaylistRef[],
 ): Promise<void> => {
-	const cache = readLibraryCache(userId);
+	const cache = await readLibraryCache(userId);
 	store.dispatch(replaceEntities(cache.entities));
 	cache.entities = store.getState().playlist;
 
 	cache.queue = getQueuedPlaylistRefs(playlists, cache.queue, cache.hashes);
 	if (cache.queue.length === 0) {
 		cache.retryAt = null;
-		writeLibraryCache(userId, cache);
+		await writeLibraryCache(userId, cache);
 		return;
 	}
 
-	writeLibraryCache(userId, cache);
+	await writeLibraryCache(userId, cache);
 	const pendingPlaylistCount = cache.queue.length;
 	let completedPlaylistCount = 0;
 
@@ -44,7 +44,7 @@ const syncLibrary = async (
 		if (cache.retryAt !== null) {
 			await delayUntil(cache.retryAt);
 			cache.retryAt = null;
-			writeLibraryCache(userId, cache);
+			await writeLibraryCache(userId, cache);
 		}
 
 		const playlistRef = cache.queue[0];
@@ -59,7 +59,7 @@ const syncLibrary = async (
 			if (!playlist) {
 				cache.queue.shift();
 				completedPlaylistCount++;
-				writeLibraryCache(userId, cache);
+				await writeLibraryCache(userId, cache);
 				console.info(`[Spotify] Skipping cached playlist ${playlistRef.id}`);
 				continue;
 			}
@@ -71,7 +71,7 @@ const syncLibrary = async (
 			cache.hashes[playlist.id] = playlist.snapshotId;
 			cache.queue.shift();
 			completedPlaylistCount++;
-			writeLibraryCache(userId, cache);
+			await writeLibraryCache(userId, cache);
 			console.info(`[Spotify] Finished playlist ${playlist.id}`);
 		} catch (error) {
 			if (!(error instanceof RateLimitedError)) {
@@ -79,7 +79,7 @@ const syncLibrary = async (
 			}
 
 			cache.retryAt = Date.now() + error.retryAfter * 1000;
-			writeLibraryCache(userId, cache);
+			await writeLibraryCache(userId, cache);
 			console.info(
 				`[Spotify] Rate limited; resuming playlist sync at ${new Date(cache.retryAt).toISOString()}`,
 			);
